@@ -4,7 +4,7 @@ Lakehouse is currently advertising **{{ site.data.rent.TotalListings }}** apartm
 
 | Bedrooms | Available | Average Rent |
 |:--------|:-------:|--------:|
-| Studio  | {{ site.data.rent.StudioCount }}   | ${{ site.data.rent.AvgRent_0BR }}   |
+| Studio  | {{ site.data.rent.StudioCount[0] }}   | ${{ site.data.rent.AvgRent_0BR }}   |
 | One Bedroom  | {{ site.data.rent.1brCount }}   | ${{ site.data.rent.AvgRent_1BR }}   |
 | One Bedroom + Den   | {{ site.data.rent.1brDenCount }}   | ${{ site.data.rent.AvgRent_1BRDen }}   |
 | Two Bedroom   | {{ site.data.rent.2brCount }}   | ${{ site.data.rent.AvgRent_2BR }}   |
