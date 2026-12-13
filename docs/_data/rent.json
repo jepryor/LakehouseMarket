@@ -1,17 +1,1 @@
-{
-  "AvgRent_0BR": "NaN",
-  "AvgRent_1BR": 2710,
-  "AvgRent_1BRDen": 3138,
-  "AvgRent_2BR": "NaN",
-  "AvgRent_3BR": "NaN",
-  "StudioCount": 0,
-  "1brCount": 8,
-  "1brDenCount": 2,
-  "2brCount": 0,
-  "3brCount": 0,
-  "TotalListings": 10,
-  "AvailableNow": 9,
-  "pctListed": 6.3,
-  "pctVacant": 5.6,
-  "dataAsOf": "2026-11-10T02:17:11.2357929Z"
-}
+[{"AvgRent_1BR":2786.0,"AvgRent_1BRDen":3325.0,"AvgRent_2BR":4150.0,"StudioCount":0,"1brCount":4,"1brDenCount":1,"2brCount":2,"3brCount":0,"TotalListings":7,"AvailableNow":5,"pctListed":4.4,"pctVacant":3.1,"dataAsOf":"2026-12-13 10:25:44 ET"}]
