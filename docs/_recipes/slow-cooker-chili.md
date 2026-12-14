@@ -19,6 +19,10 @@ emoji: 🌶️
 <label><input type="checkbox"> 1 (15 oz) can kidney beans, drained and rinsed</label>
 <label><input type="checkbox"> 8 oz beef broth OR 8 oz red wine</label>
 <label><input type="checkbox"> 1 chipotle pepper in adobo sauce plus some sauce</label>
+<label>Chipotle powder heat level:</label>
+<label><input type="checkbox"> Mild — 1/4 tsp</label>
+<label><input type="checkbox"> Medium — 1/2 tsp</label>
+<label><input type="checkbox"> Hot — more!</label>
 <label><input type="checkbox"> 1 tsp ground black pepper</label>
 <label><input type="checkbox"> Salt to taste</label>
 </div>
@@ -29,7 +33,7 @@ emoji: 🌶️
 <div class="step"><strong>1. Build Flavor</strong><br>Heat a large skillet, Dutch oven, or heavy-bottomed pot over medium-high heat.</div>
 <div class="step"><strong>2. Brown the Meat</strong><br>Add the ground beef or lamb and press it into an even layer. Leave it untouched for 3–5 minutes so a deep brown crust develops. Flip and break into large chunks. Continue cooking until richly browned with dark crispy edges.</div>
 <div class="step"><strong>3. Add Vegetables</strong><br>Add the chopped onion and bell pepper. Cook about 5 minutes until softened.</div>
-<div class="step"><strong>4. Bloom the Spices</strong><br>Add garlic, chili powder, cumin, black pepper, and salt. Cook 30–60 seconds until fragrant.</div>
+<div class="step"><strong>4. Bloom the Spices</strong><br>Add garlic, chili powder, cumin, black pepper, chipotle powder, and salt. Cook 30–60 seconds until fragrant.</div>
 <div class="step"><strong>5. Deglaze</strong><br>Add the beef broth or red wine and scrape up all browned bits from the bottom of the pan. If using wine, simmer for 2–3 minutes.</div>
 <div class="step"><strong>6. Combine</strong><br>Stir in diced tomatoes, tomato sauce, kidney beans, and chipotle pepper with some adobo sauce.</div>
 <div class="step"><strong>7. Slow Cook</strong><br>Transfer to a slow cooker and cook on HIGH for 4 hours or LOW for 6 hours. Longer cooking develops deeper flavor.</div>
@@ -58,6 +62,7 @@ emoji: 🌶️
 <label><input type="checkbox"> Kidney beans</label>
 <label><input type="checkbox"> Beef broth or red wine</label>
 <label><input type="checkbox"> Chipotle peppers in adobo</label>
+<label><input type="checkbox"> Chipotle powder</label>
 <label><input type="checkbox"> Black pepper</label>
 <label><input type="checkbox"> Salt</label>
 <label><input type="checkbox"> Sour cream (optional)</label>
