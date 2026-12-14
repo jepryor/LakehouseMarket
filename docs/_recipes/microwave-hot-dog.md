@@ -1,5 +1,5 @@
 ---
-layout: recipe
+layout: site-recipe
 title: Microwave Hot Dog
 subtitle: One Hot Dog, Maximum Simplicity
 emoji: 🌭

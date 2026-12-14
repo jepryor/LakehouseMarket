@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'en-US' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#202427">
+    <link rel="stylesheet" href="{{ '/assets/css/recipe.css' | relative_url }}">
+    {% seo %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="{{ '/' | relative_url }}">
+          <span class="brand-mark" aria-hidden="true">LM</span>
+          <span><strong>{{ site.title }}</strong><small>{{ site.description }}</small></span>
+        </a>
+        <nav class="main-nav" aria-label="Primary navigation">
+          {% for item in site.navigation %}
+            <a href="{{ item.url | relative_url }}"{% if page.url == item.url or item.title == 'Recipes' and page.collection == 'recipes' %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+    </header>
+
+    <div class="page-shell">
+      <main id="main-content" class="main-content">
+        <article class="recipe-page">
+          <header class="recipe-header">
+            <h1>{{ page.emoji }} {{ page.title }}</h1>
+            {% if page.subtitle %}<p class="recipe-subtitle"><strong>{{ page.subtitle }}</strong></p>{% endif %}
+            <button id="wakeBtn" class="off" type="button">Keep Screen Awake: OFF</button>
+            <div id="status" class="status" role="status"></div>
+          </header>
+          {{ content }}
+        </article>
+      </main>
+
+      <aside class="sidebar" aria-label="Recipes">
+        <div class="sidebar-panel">
+          <h2>Recipes</h2>
+          <nav aria-label="Recipe navigation">
+            <ul class="recipe-nav">
+              {% assign sorted_recipes = site.recipes | sort: 'title' %}
+              {% for recipe in sorted_recipes %}
+                <li><a href="{{ recipe.url | relative_url }}"{% if page.url == recipe.url %} aria-current="page"{% endif %}><span aria-hidden="true">{{ recipe.emoji | default: '🍽️' }}</span>{{ recipe.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner"><p>{{ site.title | escape }}</p><p><a href="{{ '/' | relative_url }}">Back to summary</a></p></div>
+    </footer>
+
+    <script>
+      let wakeLock = null;
+      const btn = document.getElementById('wakeBtn');
+      const status = document.getElementById('status');
+      async function toggleWakeLock() {
+        try {
+          if (!wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            btn.textContent = 'Keep Screen Awake: ON';
+            btn.className = 'awake';
+            status.textContent = 'Screen sleep prevention enabled.';
+            wakeLock.addEventListener('release', () => {
+              wakeLock = null;
+              btn.textContent = 'Keep Screen Awake: OFF';
+              btn.className = 'off';
+              status.textContent = '';
+            });
+          } else {
+            await wakeLock.release();
+          }
+        } catch (err) {
+          status.textContent = 'Wake Lock not supported or requires HTTPS/browser support.';
+        }
+      }
+      btn.addEventListener('click', toggleWakeLock);
+    </script>
+  </body>
+</html>

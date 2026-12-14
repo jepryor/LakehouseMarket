@@ -1,5 +1,5 @@
 ---
-layout: recipe
+layout: site-recipe
 title: Gruyère Bacon Scalloped Potatoes
 subtitle: Magnifique 4-Quart Slow Cooker Edition
 emoji: 🥔

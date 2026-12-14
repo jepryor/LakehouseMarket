@@ -7,15 +7,17 @@
   <link rel="stylesheet" href="{{ '/assets/css/recipe.css' | relative_url }}">
 </head>
 <body>
-  <main>
-    <h1{% if page.accent %} style="color: {{ page.accent }}"{% endif %}>{{ page.emoji }} {{ page.title }}</h1>
-    {% if page.subtitle %}<p><strong>{{ page.subtitle }}</strong></p>{% endif %}
+  <article class="recipe-page">
+    <header class="recipe-header">
+      <h1{% if page.accent %} style="color: {{ page.accent }}"{% endif %}>{{ page.emoji }} {{ page.title }}</h1>
+      {% if page.subtitle %}<p class="recipe-subtitle"><strong>{{ page.subtitle }}</strong></p>{% endif %}
 
-    <button id="wakeBtn" class="off" type="button">Keep Screen Awake: OFF</button>
-    <div id="status" class="status" role="status"></div>
+      <button id="wakeBtn" class="off" type="button">Keep Screen Awake: OFF</button>
+      <div id="status" class="status" role="status"></div>
+    </header>
 
     {{ content }}
-  </main>
+  </article>
 
   <script>
     let wakeLock = null;
