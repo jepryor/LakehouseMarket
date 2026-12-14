@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12101d">
+  <title>{{ page.title | escape }}</title>
+  <link rel="stylesheet" href="{{ '/assets/css/moonlight.css' | relative_url }}">
+  {% seo %}
+</head>
+<body>
+  <header class="moon-header">
+    <a class="moon-brand" href="{{ '/' | relative_url }}" aria-label="Return to Lakehouse Market Summary">
+      <span class="moon-brand-mark" aria-hidden="true">✦</span>
+      <span>
+        <strong>Lunar Ledger</strong>
+        <small>Premium Crystal Calibration</small>
+      </span>
+    </a>
+  </header>
+
+  <main>
+    {{ content }}
+  </main>
+
+  <footer class="moon-footer">
+    <p><strong>Lunar Ledger</strong> · Results may vary with weather, intention, and the phase of the moon.</p>
+  </footer>
+</body>
+</html>
