@@ -8,8 +8,8 @@
 
 <script>
   const ctx = document.getElementById('myChart');
-  const chartData = {{ site.data.sampleData | jsonify}};
-
+  const chartData = {{ site.data.lakehouseBedroomTTrend.first | jsonify}};
+  
   new Chart(ctx, {
     type: 'line',
     data: {
