@@ -8,7 +8,7 @@
 
 <script>
   const ctx = document.getElementById('myChart');
-  const chartData = {{ site.data.lakehouseBedroomTrend.first | jsonify}};
+  const chartData = {{ site.data.lakehouseBedroomTrend | jsonify}};
   
   new Chart(ctx, {
     type: 'line',
@@ -29,4 +29,4 @@
     }
   });
 </script>
-{{ site.data.lakehouseBedroomTrend.first | jsonify}};
+{{ site.data.lakehouseBedroomTrend | jsonify}};
