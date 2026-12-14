@@ -5,7 +5,7 @@ title: Lakehouse Bedroom Inventory Trend
 
 # Lakehouse bedroom inventory trend
 
-<div>
+<div class="bedroom-trend-chart-container">
   <canvas id="bedroomTrendChart" aria-label="Lakehouse apartment inventory trend by bedroom count"></canvas>
 </div>
 
@@ -108,8 +108,19 @@ title: Lakehouse Bedroom Inventory Trend
 </script>
 
 <style>
-  #bedroomTrendChart {
+  .bedroom-trend-chart-container {
     width: 100%;
-    height: 420px;
+    height: 600px;
+  }
+
+  #bedroomTrendChart {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  @media (max-width: 700px) {
+    .bedroom-trend-chart-container {
+      height: 500px;
+    }
   }
 </style>
