@@ -54,7 +54,13 @@ title: Lakehouse Bedroom Inventory Trend
         borderWidth: 2,
         pointRadius: 0,
         pointHoverRadius: 4,
-        tension: 0.4,
+        tension: 0.22,
+        cubicInterpolationMode: 'monotone',
+        decimation: {
+          enabled: true,
+          algorithm: 'lttb',
+          samples: 180
+        },
         spanGaps: true
       };
     });

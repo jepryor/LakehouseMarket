@@ -1,0 +1,53 @@
+body {
+  font-family: Segoe UI, Arial, sans-serif;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #1b1b1b;
+  color: #f0f0f0;
+  line-height: 1.6;
+}
+h1 { color: #d86c3d; }
+h2 {
+  background: #333;
+  padding: 10px;
+  border-radius: 8px;
+}
+.card {
+  background: #262626;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+label {
+  display: block;
+  margin: 8px 0;
+  font-size: 1.1rem;
+}
+input[type="checkbox"] {
+  transform: scale(1.4);
+  margin-right: 10px;
+}
+button {
+  padding: 12px 18px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.awake { background: #0a7d32; color: white; }
+.off { background: #666; color: white; }
+.step {
+  margin-bottom: 18px;
+  padding: 12px;
+  background: #2f2f2f;
+  border-radius: 8px;
+}
+.status { margin-top: 10px; font-weight: bold; }
+.tip {
+  background: #3a2d1f;
+  border-left: 5px solid #d86c3d;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }}</title>
+  <link rel="stylesheet" href="{{ '/assets/css/recipe.css' | relative_url }}">
+</head>
+<body>
+  <main>
+    <h1{% if page.accent %} style="color: {{ page.accent }}"{% endif %}>{{ page.emoji }} {{ page.title }}</h1>
+    {% if page.subtitle %}<p><strong>{{ page.subtitle }}</strong></p>{% endif %}
+
+    <button id="wakeBtn" class="off" type="button">Keep Screen Awake: OFF</button>
+    <div id="status" class="status" role="status"></div>
+
+    {{ content }}
+  </main>
+
+  <script>
+    let wakeLock = null;
+    const btn = document.getElementById('wakeBtn');
+    const status = document.getElementById('status');
+
+    async function toggleWakeLock() {
+      try {
+        if (!wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          btn.textContent = 'Keep Screen Awake: ON';
+          btn.className = 'awake';
+          status.textContent = 'Screen sleep prevention enabled.';
+
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            btn.textContent = 'Keep Screen Awake: OFF';
+            btn.className = 'off';
+            status.textContent = '';
+          });
+        } else {
+          await wakeLock.release();
+        }
+      } catch (err) {
+        status.textContent = 'Wake Lock not supported or requires HTTPS/browser support.';
+      }
+    }
+
+    btn.addEventListener('click', toggleWakeLock);
+  </script>
+</body>
+</html>

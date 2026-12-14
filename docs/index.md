@@ -13,3 +13,7 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
 | Three Bedroom | {{ rent["3brCount"] }} | ${{ rent.AvgRent_3BR }} |
 
 Site content generated on {{ site.time }} with data that was last refreshed on {{ rent.dataAsOf }}.
+
+## Recipes
+
+Browse the [recipe collection]({{ '/recipes/' | relative_url }}).
