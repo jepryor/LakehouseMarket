@@ -21,21 +21,21 @@ let LatestRent = rentData
 | join kind=inner floorPlans on planId
 | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
 | summarize
-    AvgRent_0BR_Latest = iif(countif(bedrooms == 0) > 0, round(avgif(price, bedrooms == 0)), double(null)),
-    AvgRent_1BR_Latest = iif(countif(bedrooms == 1) > 0, round(avgif(price, bedrooms == 1)), double(null)),
-    AvgRent_1BRDen_Latest = iif(countif(bedrooms == 1.5) > 0, round(avgif(price, bedrooms == 1.5)), double(null)),
-    AvgRent_2BR_Latest = iif(countif(bedrooms == 2) > 0, round(avgif(price, bedrooms == 2)), double(null)),
-    AvgRent_3BR_Latest = iif(countif(bedrooms == 3) > 0, round(avgif(price, bedrooms == 3)), double(null));
+    AvgRent_0BR_Latest = iff(isnan(avgif(toreal(price), bedrooms == 0)), double(null), round(avgif(toreal(price), bedrooms == 0))),
+    AvgRent_1BR_Latest = iff(isnan(avgif(toreal(price), bedrooms == 1)), double(null), round(avgif(toreal(price), bedrooms == 1))),
+    AvgRent_1BRDen_Latest = iff(isnan(avgif(toreal(price), bedrooms == 1.5)), double(null), round(avgif(toreal(price), bedrooms == 1.5))),
+    AvgRent_2BR_Latest = iff(isnan(avgif(toreal(price), bedrooms == 2)), double(null), round(avgif(toreal(price), bedrooms == 2))),
+    AvgRent_3BR_Latest = iff(isnan(avgif(toreal(price), bedrooms == 3)), double(null), round(avgif(toreal(price), bedrooms == 3)));
 let Rent30DaysAgo = rentData
 | where _rundate == Snapshot30DaysAgo
 | join kind=inner floorPlans on planId
 | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
 | summarize
-    AvgRent_0BR_30DaysAgo = iif(countif(bedrooms == 0) > 0, round(avgif(price, bedrooms == 0)), double(null)),
-    AvgRent_1BR_30DaysAgo = iif(countif(bedrooms == 1) > 0, round(avgif(price, bedrooms == 1)), double(null)),
-    AvgRent_1BRDen_30DaysAgo = iif(countif(bedrooms == 1.5) > 0, round(avgif(price, bedrooms == 1.5)), double(null)),
-    AvgRent_2BR_30DaysAgo = iif(countif(bedrooms == 2) > 0, round(avgif(price, bedrooms == 2)), double(null)),
-    AvgRent_3BR_30DaysAgo = iif(countif(bedrooms == 3) > 0, round(avgif(price, bedrooms == 3)), double(null));
+    AvgRent_0BR_30DaysAgo = iff(isnan(avgif(toreal(price), bedrooms == 0)), double(null), round(avgif(toreal(price), bedrooms == 0))),
+    AvgRent_1BR_30DaysAgo = iff(isnan(avgif(toreal(price), bedrooms == 1)), double(null), round(avgif(toreal(price), bedrooms == 1))),
+    AvgRent_1BRDen_30DaysAgo = iff(isnan(avgif(toreal(price), bedrooms == 1.5)), double(null), round(avgif(toreal(price), bedrooms == 1.5))),
+    AvgRent_2BR_30DaysAgo = iff(isnan(avgif(toreal(price), bedrooms == 2)), double(null), round(avgif(toreal(price), bedrooms == 2))),
+    AvgRent_3BR_30DaysAgo = iff(isnan(avgif(toreal(price), bedrooms == 3)), double(null), round(avgif(toreal(price), bedrooms == 3)));
 let RentTrends = LatestRent
 | extend Key=1
 | join kind=inner (Rent30DaysAgo | extend Key=1) on Key
@@ -51,11 +51,11 @@ let CurrentSummary = currentListing
 | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
 | extend whenAvailable = datetime_diff('day', dateAvailable, _rundate)
 | summarize
-    AvgRent_0BR = iif(countif(bedrooms == 0) > 0, round(avgif(price, bedrooms == 0)), double(null)),
-    AvgRent_1BR = iif(countif(bedrooms == 1) > 0, round(avgif(price, bedrooms == 1)), double(null)),
-    AvgRent_1BRDen = iif(countif(bedrooms == 1.5) > 0, round(avgif(price, bedrooms == 1.5)), double(null)),
-    AvgRent_2BR = iif(countif(bedrooms == 2) > 0, round(avgif(price, bedrooms == 2)), double(null)),
-    AvgRent_3BR = iif(countif(bedrooms == 3) > 0, round(avgif(price, bedrooms == 3)), double(null)),
+    AvgRent_0BR = iff(isnan(avgif(toreal(price), bedrooms == 0)), double(null), round(avgif(toreal(price), bedrooms == 0))),
+    AvgRent_1BR = iff(isnan(avgif(toreal(price), bedrooms == 1)), double(null), round(avgif(toreal(price), bedrooms == 1))),
+    AvgRent_1BRDen = iff(isnan(avgif(toreal(price), bedrooms == 1.5)), double(null), round(avgif(toreal(price), bedrooms == 1.5))),
+    AvgRent_2BR = iff(isnan(avgif(toreal(price), bedrooms == 2)), double(null), round(avgif(toreal(price), bedrooms == 2))),
+    AvgRent_3BR = iff(isnan(avgif(toreal(price), bedrooms == 3)), double(null), round(avgif(toreal(price), bedrooms == 3))),
     StudioCount = countif(bedrooms == 0),
     1brCount = countif(bedrooms == 1),
     1brDenCount = countif(bedrooms == 1.5),
