@@ -1,0 +1,28 @@
+ .create-or-alter function with (
+    docstring = "Lakehouse immediate-availability vacancy trend by bedroom count"
+)
+TrendLakehouseVacancyByBedroomAvailable()
+{
+let DailySnapshots = rentData
+| summarize LastSnapshot=max(_rundate) by SnapshotDay=startofday(_rundate);
+let DailyVacancy = rentData
+| join kind=inner DailySnapshots on $left._rundate == $right.LastSnapshot
+| join kind=inner (
+    floorPlans
+    | project planId, bedrooms, label
+    | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+) on planId
+| extend AvailableToday = iff(dateAvailable <= _rundate, 1, 0)
+| summarize Vacancy=countif(AvailableToday == 1) by SnapshotDay, bedrooms;
+union
+(
+    DailyVacancy
+    | project SnapshotDay, Series=tostring(bedrooms), Vacancy
+),
+(
+    DailyVacancy
+    | summarize Vacancy=sum(Vacancy) by SnapshotDay
+    | extend Series="Total"
+)
+| order by SnapshotDay asc
+}

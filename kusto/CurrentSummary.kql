@@ -1,0 +1,74 @@
+.create-or-alter function with (
+    docstring = "Lakehouse current summary"
+)
+CurrentSummary()
+{
+let LatestSnapshot = toscalar(
+    rentData
+    | summarize Snapshot=max(_rundate)
+);
+let LatestSnapshotDay = startofday(LatestSnapshot);
+let TargetDay = LatestSnapshotDay - 30d;
+let Snapshot30DaysAgo = toscalar(
+    rentData
+    | summarize Snapshot=max(_rundate) by SnapshotDay=startofday(_rundate)
+    | where SnapshotDay <= TargetDay
+    | top 1 by SnapshotDay desc
+    | project Snapshot
+);
+let LatestRent = rentData
+| where _rundate == LatestSnapshot
+| join kind=inner floorPlans on planId
+| extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+| summarize
+    AvgRent_0BR_Latest = iif(countif(bedrooms == 0) > 0, round(avgif(price, bedrooms == 0)), double(null)),
+    AvgRent_1BR_Latest = iif(countif(bedrooms == 1) > 0, round(avgif(price, bedrooms == 1)), double(null)),
+    AvgRent_1BRDen_Latest = iif(countif(bedrooms == 1.5) > 0, round(avgif(price, bedrooms == 1.5)), double(null)),
+    AvgRent_2BR_Latest = iif(countif(bedrooms == 2) > 0, round(avgif(price, bedrooms == 2)), double(null)),
+    AvgRent_3BR_Latest = iif(countif(bedrooms == 3) > 0, round(avgif(price, bedrooms == 3)), double(null));
+let Rent30DaysAgo = rentData
+| where _rundate == Snapshot30DaysAgo
+| join kind=inner floorPlans on planId
+| extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+| summarize
+    AvgRent_0BR_30DaysAgo = iif(countif(bedrooms == 0) > 0, round(avgif(price, bedrooms == 0)), double(null)),
+    AvgRent_1BR_30DaysAgo = iif(countif(bedrooms == 1) > 0, round(avgif(price, bedrooms == 1)), double(null)),
+    AvgRent_1BRDen_30DaysAgo = iif(countif(bedrooms == 1.5) > 0, round(avgif(price, bedrooms == 1.5)), double(null)),
+    AvgRent_2BR_30DaysAgo = iif(countif(bedrooms == 2) > 0, round(avgif(price, bedrooms == 2)), double(null)),
+    AvgRent_3BR_30DaysAgo = iif(countif(bedrooms == 3) > 0, round(avgif(price, bedrooms == 3)), double(null));
+let RentTrends = LatestRent
+| extend Key=1
+| join kind=inner (Rent30DaysAgo | extend Key=1) on Key
+| project
+    Trend_0BR = iff(isnull(AvgRent_0BR_Latest) or isnull(AvgRent_0BR_30DaysAgo), "Flat", iff(AvgRent_0BR_Latest > AvgRent_0BR_30DaysAgo, "Up", iff(AvgRent_0BR_Latest < AvgRent_0BR_30DaysAgo, "Down", "Flat"))),
+    Trend_1BR = iff(isnull(AvgRent_1BR_Latest) or isnull(AvgRent_1BR_30DaysAgo), "Flat", iff(AvgRent_1BR_Latest > AvgRent_1BR_30DaysAgo, "Up", iff(AvgRent_1BR_Latest < AvgRent_1BR_30DaysAgo, "Down", "Flat"))),
+    Trend_1BRDen = iff(isnull(AvgRent_1BRDen_Latest) or isnull(AvgRent_1BRDen_30DaysAgo), "Flat", iff(AvgRent_1BRDen_Latest > AvgRent_1BRDen_30DaysAgo, "Up", iff(AvgRent_1BRDen_Latest < AvgRent_1BRDen_30DaysAgo, "Down", "Flat"))),
+    Trend_2BR = iff(isnull(AvgRent_2BR_Latest) or isnull(AvgRent_2BR_30DaysAgo), "Flat", iff(AvgRent_2BR_Latest > AvgRent_2BR_30DaysAgo, "Up", iff(AvgRent_2BR_Latest < AvgRent_2BR_30DaysAgo, "Down", "Flat"))),
+    Trend_3BR = iff(isnull(AvgRent_3BR_Latest) or isnull(AvgRent_3BR_30DaysAgo), "Flat", iff(AvgRent_3BR_Latest > AvgRent_3BR_30DaysAgo, "Up", iff(AvgRent_3BR_Latest < AvgRent_3BR_30DaysAgo, "Down", "Flat")));
+let CurrentSummary = currentListing
+| join kind=leftouter floorPlans on planId
+| project apartmentNumber, price, bedrooms, bathrooms, label, sqft, dateAvailable, _rundate
+| extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+| extend whenAvailable = datetime_diff('day', dateAvailable, _rundate)
+| summarize
+    AvgRent_0BR = iif(countif(bedrooms == 0) > 0, round(avgif(price, bedrooms == 0)), double(null)),
+    AvgRent_1BR = iif(countif(bedrooms == 1) > 0, round(avgif(price, bedrooms == 1)), double(null)),
+    AvgRent_1BRDen = iif(countif(bedrooms == 1.5) > 0, round(avgif(price, bedrooms == 1.5)), double(null)),
+    AvgRent_2BR = iif(countif(bedrooms == 2) > 0, round(avgif(price, bedrooms == 2)), double(null)),
+    AvgRent_3BR = iif(countif(bedrooms == 3) > 0, round(avgif(price, bedrooms == 3)), double(null)),
+    StudioCount = countif(bedrooms == 0),
+    1brCount = countif(bedrooms == 1),
+    1brDenCount = countif(bedrooms == 1.5),
+    2brCount = countif(bedrooms == 2),
+    3brCount = countif(bedrooms == 3),
+    TotalListings = count(),
+    AvailableNow = countif(whenAvailable == 0),
+    pctListed = round((count() / 160.0)*100,1),
+    pctVacant = round((countif(whenAvailable == 0) / 160.0)*100,1),
+    dataAsOf = datetime_utc_to_local(max(_rundate), 'US/Eastern')
+| extend dataAsOf = strcat(format_datetime(dataAsOf, 'yyyy-MM-dd HH:mm:ss'), ' ET');
+CurrentSummary
+| extend Key=1
+| join kind=inner (RentTrends | extend Key=1) on Key
+| project-away Key
+}

@@ -1,0 +1,87 @@
+.create-or-alter function with (
+    docstring = "Show Changes from latest to previous day."
+)
+DailyInventoryChanges()
+{
+let TodaySnapshot =
+toscalar(
+    rentData
+    | summarize Snapshot=max(_rundate) by SnapshotDay=startofday(_rundate)
+    | extend DaysAgo = datetime_diff('day', SnapshotDay, now())
+    | where DaysAgo < 0
+    | top 2 by DaysAgo desc
+    | sort by SnapshotDay desc
+    | take 1
+    | project Snapshot
+);
+let YesterdaySnapshot =
+toscalar(
+    rentData
+    | summarize Snapshot=max(_rundate) by SnapshotDay=startofday(_rundate)
+    | extend DaysAgo = datetime_diff('day', SnapshotDay, now())
+    | where DaysAgo < 0
+    | top 2 by DaysAgo desc
+    | sort by SnapshotDay asc
+    | take 1
+    | project Snapshot
+);
+    let Today =
+    rentData
+    | where _rundate == TodaySnapshot
+    | extend JoinKey = strcat(apartmentNumber, "|", planId)
+    | extend AvailabilityKey =
+        iff(
+            startofday(dateAvailable) <= startofday(_rundate),
+            "Immediate",
+            format_datetime(startofday(dateAvailable), "yyyy-MM-dd")
+        );
+    let Yesterday =
+    rentData
+    | where _rundate == YesterdaySnapshot
+    | extend JoinKey = strcat(apartmentNumber, "|", planId)
+    | extend AvailabilityKey =
+        iff(
+            startofday(dateAvailable) <= startofday(_rundate),
+            "Immediate",
+            format_datetime(startofday(dateAvailable), "yyyy-MM-dd")
+        );
+    let Added =
+    Today
+    | join kind=leftanti (Yesterday | project JoinKey) on JoinKey
+    | project
+        ChangeType = "Added",
+        Apartment = apartmentNumber,
+        Detail = strcat("Listed at $", price);
+    let Removed =
+    Yesterday
+    | join kind=leftanti (Today | project JoinKey) on JoinKey
+    | project
+        ChangeType = "Removed",
+        Apartment = apartmentNumber,
+        Detail = strcat("Removed (last price $", price, ")");
+    let PriceChanges =
+    Today
+    | join kind=inner (
+        Yesterday
+        | project JoinKey, OldPrice = price
+    ) on JoinKey
+    | where price != OldPrice
+    | project
+        ChangeType = "PriceChange",
+        Apartment = apartmentNumber,
+        Detail = strcat("$", OldPrice, " -> $", price);
+    let AvailabilityChanges =
+    Today
+    | join kind=inner (
+        Yesterday
+        | project JoinKey, OldAvailability = AvailabilityKey
+    ) on JoinKey
+    | where AvailabilityKey != OldAvailability
+    | project
+        ChangeType = "AvailabilityChange",
+        Apartment = apartmentNumber,
+        Detail = strcat(OldAvailability, " -> ", AvailabilityKey);
+    union Added, Removed, PriceChanges, AvailabilityChanges
+    | order by ChangeType asc, Apartment asc
+    | extend dataAsOf = format_datetime(TodaySnapshot, "yyyy-MM-dd HH:mm")
+}
