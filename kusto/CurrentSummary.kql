@@ -1,5 +1,5 @@
 .create-or-alter function with (
-    docstring = "Lakehouse current summary"
+    docstring = "Produces the Lakehouse current listing summary, including counts, availability, average rents, and 30-day rent trends. Used by docs/_data/rent.json for the Jekyll summary table and by the Discord Rent Bot."
 )
 CurrentSummary()
 {

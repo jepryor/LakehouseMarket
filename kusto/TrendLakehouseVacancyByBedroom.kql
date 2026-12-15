@@ -1,5 +1,5 @@
 .create-or-alter function with (
-    docstring = "Lakehouse vacancy trend by Bedroom count"
+    docstring = "Produces Lakehouse daily inventory counts by bedroom count and total. Used by docs/_data/lakehouseBedroomTrend.json and the bedroom inventory line chart in docs/index.md."
 )
 TrendLakehouseVacancyByBedroom()
 {

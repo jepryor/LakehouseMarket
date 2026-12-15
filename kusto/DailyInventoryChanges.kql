@@ -1,5 +1,5 @@
 .create-or-alter function with (
-    docstring = "Show Changes from latest to previous day."
+    docstring = "Compares the latest available Lakehouse snapshot with the previous day to identify added listings, removals, price changes, and availability changes. Intended for change reporting and Discord Rent Bot notifications."
 )
 DailyInventoryChanges()
 {
