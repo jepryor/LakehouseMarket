@@ -2,7 +2,7 @@
 layout: default
 title: Lakehouse Market Summary
 ---
-{% assign rent = site.data.rent.first %}
+{% assign rent = site.data.currentSummary.first %}
 
 # Today's Summary
 
@@ -25,7 +25,7 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 
 <script>
-  const chartData = {{ site.data.lakehouseBedroomTrend | jsonify }};
+  const chartData = {{ site.data.lakehouseInventoryAndAvailability | jsonify }};
 
   const seriesLabels = {
     '0.0': 'Studio',
@@ -101,7 +101,7 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
         },
         y: {
           beginAtZero: true,
-          title: { display: true, text: 'Available apartments' }
+          title: { display: true, text: 'Listed apartments' }
         }
       }
     }
@@ -131,7 +131,7 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
 </div>
 
 <script>
-  const vacancyData = {{ site.data.lakehouseVacancyTrend | jsonify }};
+  const vacancyData = {{ site.data.lakehouseInventoryAndAvailability | jsonify }};
 
   const vacancySeriesLabels = {
     '0.0': 'Studio',
@@ -161,7 +161,7 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
       const valuesByDate = new Map(
         vacancyData
           .filter(row => row.Series === series)
-          .map(row => [row.SnapshotDay.slice(0, 10), row.Vacancy])
+          .map(row => [row.SnapshotDay.slice(0, 10), row.Available])
       );
 
       return {

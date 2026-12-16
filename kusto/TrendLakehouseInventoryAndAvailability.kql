@@ -1,0 +1,38 @@
+.create-or-alter function with (
+    docstring = "Produces Lakehouse daily total inventory and immediately available inventory by bedroom count and for all bedrooms. Export the complete result to docs/_data/lakehouseInventoryAndAvailability.json. The Jekyll inventory chart uses Inventory and the immediate-vacancy chart uses Available in docs/index.md."
+)
+TrendLakehouseInventoryAndAvailability()
+{
+let DailySnapshots = rentData
+| summarize LastSnapshot=max(_rundate) by SnapshotDay=startofday(_rundate);
+let DailyMetrics = rentData
+| join kind=inner DailySnapshots on $left._rundate == $right.LastSnapshot
+| join kind=inner (
+    floorPlans
+    | project planId, bedrooms, label
+    | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+) on planId
+| summarize
+    Inventory=count(),
+    Available=countif(dateAvailable <= _rundate)
+  by SnapshotDay, bedrooms;
+union
+(
+    DailyMetrics
+    | project
+        SnapshotDay,
+        Series=tostring(bedrooms),
+        Inventory,
+        Available
+),
+(
+    DailyMetrics
+    | summarize
+        Inventory=sum(Inventory),
+        Available=sum(Available)
+      by SnapshotDay
+    | extend Series="Total"
+)
+| project SnapshotDay, Series, Inventory, Available
+| order by SnapshotDay asc
+}
