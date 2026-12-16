@@ -1,0 +1,56 @@
+.create-or-alter function with (
+    docstring = "Produces Lakehouse monthly averages for listed rent, listed inventory, and immediately available inventory by bedroom count and for all bedrooms. Export the complete result to docs/_data/lakehouseMonthlyTrio.json for the trio of charts on docs/index2.md."
+)
+TrendLakehouseMonthlyTrio()
+{
+let DailySnapshots = rentData
+| summarize LastSnapshot=max(_rundate) by SnapshotDay=startofday(_rundate);
+let DailyByBedroom = rentData
+| join kind=inner DailySnapshots on $left._rundate == $right.LastSnapshot
+| join kind=inner (
+    floorPlans
+    | project planId, bedrooms, label
+    | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+) on planId
+| extend Month=startofmonth(SnapshotDay)
+| summarize
+    AverageRent=avg(toreal(price)),
+    AverageInventory=count(),
+    AverageAvailable=countif(dateAvailable <= _rundate)
+  by Month, SnapshotDay, bedrooms;
+let MonthlyByBedroom = DailyByBedroom
+| summarize
+    AverageRent=round(avg(AverageRent), 0),
+    AverageInventory=round(avg(toreal(AverageInventory)), 1),
+    AverageAvailable=round(avg(toreal(AverageAvailable)), 1)
+  by Month, bedrooms
+| project
+    Month,
+    Series=tostring(bedrooms),
+    AverageRent,
+    AverageInventory,
+    AverageAvailable;
+let DailyTotal = rentData
+| join kind=inner DailySnapshots on $left._rundate == $right.LastSnapshot
+| summarize
+    AverageRent=avg(toreal(price)),
+    AverageInventory=count(),
+    AverageAvailable=countif(dateAvailable <= _rundate)
+  by SnapshotDay
+| extend Month=startofmonth(SnapshotDay);
+let MonthlyTotal = DailyTotal
+| summarize
+    AverageRent=round(avg(AverageRent), 0),
+    AverageInventory=round(avg(toreal(AverageInventory)), 1),
+    AverageAvailable=round(avg(toreal(AverageAvailable)), 1)
+  by Month
+| project
+    Month,
+    Series="Total",
+    AverageRent,
+    AverageInventory,
+    AverageAvailable;
+union MonthlyByBedroom, MonthlyTotal
+| project Month, Series, AverageRent, AverageInventory, AverageAvailable
+| order by Month asc
+}

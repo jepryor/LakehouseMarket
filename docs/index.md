@@ -16,18 +16,20 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
 | Two Bedroom | {{ rent["2brCount"] }} | ${{ rent.AvgRent_2BR }} {% if rent.Trend_2BR == "Up" %}🔼{% elsif rent.Trend_2BR == "Down" %}🔽{% else %}➡️{% endif %} |
 | Three Bedroom | {{ rent["3brCount"] }} | ${{ rent.AvgRent_3BR }} {% if rent.Trend_3BR == "Up" %}🔼{% elsif rent.Trend_3BR == "Down" %}🔽{% else %}➡️{% endif %} |
 
-## Lakehouse bedroom inventory trend
-
-<div class="bedroom-trend-chart-container">
-  <canvas id="bedroomTrendChart" aria-label="Lakehouse apartment inventory trend by bedroom count"></canvas>
-</div>
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 
-<script>
-  const chartData = {{ site.data.lakehouseInventoryAndAvailability | jsonify }};
+## Lakehouse monthly average rent
 
-  const seriesLabels = {
+*Monthly average listed rent*
+
+<div class="price-trend-chart-container">
+  <canvas id="priceTrendChart" aria-label="Lakehouse monthly average rent by bedroom count"></canvas>
+</div>
+
+<script>
+  const priceData = {{ site.data.lakehouseMonthlyAverageRent | jsonify }};
+
+  const priceSeriesLabels = {
     '0.0': 'Studio',
     '1.0': '1 Bedroom',
     '1.5': '1.5 Bedroom',
@@ -35,12 +37,13 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
     '3.0': '3+ Bedroom',
     'Total': 'Total'
   };
-  const seriesOrder = ['0.0', '1.0', '1.5', '2.0', '3.0', 'Total'];
+  const priceSeriesOrder = ['0.0', '1.0', '1.5', '2.0', '3.0', 'Total'];
 
-  const dateSet = new Set(chartData.map(row => row.SnapshotDay.slice(0, 10)));
-  const labels = Array.from(dateSet).sort();
+  const monthLabels = Array.from(new Set(
+    priceData.map(row => row.Month.slice(0, 7))
+  )).sort();
 
-  const palette = {
+  const pricePalette = {
     '0.0': '#9467bd',
     '1.0': '#2563eb',
     '1.5': '#16a34a',
@@ -49,37 +52,32 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
     'Total': '#111827'
   };
 
-  const datasets = seriesOrder
-    .filter(series => chartData.some(row => row.Series === series))
+  const priceDatasets = priceSeriesOrder
+    .filter(series => priceData.some(row => row.Series === series))
     .map(series => {
-      const valuesByDate = new Map(
-        chartData
+      const valuesByMonth = new Map(
+        priceData
           .filter(row => row.Series === series)
-          .map(row => [row.SnapshotDay.slice(0, 10), row.Inventory])
+          .map(row => [row.Month.slice(0, 7), row.AverageRent])
       );
 
       return {
-        label: seriesLabels[series] || series,
-        data: labels.map(date => valuesByDate.has(date) ? valuesByDate.get(date) : null),
-        borderColor: palette[series],
-        backgroundColor: palette[series],
+        label: priceSeriesLabels[series] || series,
+        data: monthLabels.map(month => valuesByMonth.has(month) ? valuesByMonth.get(month) : null),
+        borderColor: pricePalette[series],
+        backgroundColor: pricePalette[series],
         borderWidth: 2,
-        pointRadius: 0,
-        pointHoverRadius: 4,
-        tension: 0.22,
+        pointRadius: 2,
+        pointHoverRadius: 5,
+        tension: 0.2,
         cubicInterpolationMode: 'monotone',
-        decimation: {
-          enabled: true,
-          algorithm: 'lttb',
-          samples: 180
-        },
         spanGaps: true
       };
     });
 
-  new Chart(document.getElementById('bedroomTrendChart'), {
+  new Chart(document.getElementById('priceTrendChart'), {
     type: 'line',
-    data: { labels, datasets },
+    data: { labels: monthLabels, datasets: priceDatasets },
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -88,20 +86,28 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
         legend: { display: true, position: 'top' },
         tooltip: {
           callbacks: {
+            label(context) {
+              return `${context.dataset.label}: $${context.parsed.y.toLocaleString()}`;
+            },
             title(items) {
-              return new Date(`${items[0].label}T00:00:00`).toLocaleDateString();
+              const [year, month] = items[0].label.split('-');
+              return new Date(Number(year), Number(month) - 1, 1)
+                .toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
             }
           }
         }
       },
       scales: {
         x: {
-          title: { display: true, text: 'Snapshot date' },
+          title: { display: true, text: 'Month' },
           ticks: { maxTicksLimit: 12 }
         },
         y: {
-          beginAtZero: true,
-          title: { display: true, text: 'Listed apartments' }
+          beginAtZero: false,
+          title: { display: true, text: 'Average monthly rent' },
+          ticks: {
+            callback(value) { return `$${value.toLocaleString()}`; }
+          }
         }
       }
     }
@@ -109,22 +115,65 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
 </script>
 
 <style>
-  .bedroom-trend-chart-container {
-    width: 100%;
-    height: 600px;
-  }
-
-  #bedroomTrendChart {
-    width: 100% !important;
-    height: 100% !important;
-  }
-
+  .price-trend-chart-container { width: 100%; height: 500px; }
+  #priceTrendChart { width: 100% !important; height: 100% !important; }
   @media (max-width: 700px) {
-    .bedroom-trend-chart-container { height: 500px; }
+    .price-trend-chart-container { height: 420px; }
   }
 </style>
 
+## Lakehouse bedroom inventory trend
+
+*Daily listed units*
+
+<div class="bedroom-trend-chart-container">
+  <canvas id="bedroomTrendChart" aria-label="Lakehouse apartment inventory trend by bedroom count"></canvas>
+</div>
+
+<script>
+  const chartData = {{ site.data.lakehouseInventoryAndAvailability | jsonify }};
+  const seriesLabels = { '0.0': 'Studio', '1.0': '1 Bedroom', '1.5': '1.5 Bedroom', '2.0': '2 Bedroom', '3.0': '3+ Bedroom', 'Total': 'Total' };
+  const seriesOrder = ['0.0', '1.0', '1.5', '2.0', '3.0', 'Total'];
+  const labels = Array.from(new Set(chartData.map(row => row.SnapshotDay.slice(0, 10)))).sort();
+  const palette = { '0.0': '#9467bd', '1.0': '#2563eb', '1.5': '#16a34a', '2.0': '#ea580c', '3.0': '#dc2626', 'Total': '#111827' };
+
+  const datasets = seriesOrder
+    .filter(series => chartData.some(row => row.Series === series))
+    .map(series => {
+      const valuesByDate = new Map(chartData.filter(row => row.Series === series).map(row => [row.SnapshotDay.slice(0, 10), row.Inventory]));
+      return {
+        label: seriesLabels[series] || series,
+        data: labels.map(date => valuesByDate.has(date) ? valuesByDate.get(date) : null),
+        borderColor: palette[series], backgroundColor: palette[series],
+        borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
+        tension: 0.22, cubicInterpolationMode: 'monotone', spanGaps: true,
+        decimation: { enabled: true, algorithm: 'lttb', samples: 180 }
+      };
+    });
+
+  new Chart(document.getElementById('bedroomTrendChart'), {
+    type: 'line', data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: true, position: 'top' } },
+      scales: {
+        x: { title: { display: true, text: 'Snapshot date' }, ticks: { maxTicksLimit: 12 } },
+        y: { beginAtZero: true, title: { display: true, text: 'Listed apartments' } }
+      }
+    }
+  });
+</script>
+
+<style>
+  .bedroom-trend-chart-container { width: 100%; height: 600px; }
+  #bedroomTrendChart { width: 100% !important; height: 100% !important; }
+  @media (max-width: 700px) { .bedroom-trend-chart-container { height: 500px; } }
+</style>
+
 ## Lakehouse immediate-vacancy trend
+
+*Daily units immediately available*
 
 <div class="vacancy-trend-chart-container">
   <canvas id="vacancyTrendChart" aria-label="Lakehouse immediate vacancy trend by bedroom count"></canvas>
@@ -132,105 +181,43 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
 
 <script>
   const vacancyData = {{ site.data.lakehouseInventoryAndAvailability | jsonify }};
-
-  const vacancySeriesLabels = {
-    '0.0': 'Studio',
-    '1.0': '1 Bedroom',
-    '1.5': '1.5 Bedroom',
-    '2.0': '2 Bedroom',
-    '3.0': '3+ Bedroom',
-    'Total': 'Total'
-  };
+  const vacancySeriesLabels = { '0.0': 'Studio', '1.0': '1 Bedroom', '1.5': '1.5 Bedroom', '2.0': '2 Bedroom', '3.0': '3+ Bedroom', 'Total': 'Total' };
   const vacancySeriesOrder = ['0.0', '1.0', '1.5', '2.0', '3.0', 'Total'];
-
-  const vacancyDateSet = new Set(vacancyData.map(row => row.SnapshotDay.slice(0, 10)));
-  const vacancyLabels = Array.from(vacancyDateSet).sort();
-
-  const vacancyPalette = {
-    '0.0': '#9467bd',
-    '1.0': '#2563eb',
-    '1.5': '#16a34a',
-    '2.0': '#ea580c',
-    '3.0': '#dc2626',
-    'Total': '#111827'
-  };
+  const vacancyLabels = Array.from(new Set(vacancyData.map(row => row.SnapshotDay.slice(0, 10)))).sort();
+  const vacancyPalette = { '0.0': '#9467bd', '1.0': '#2563eb', '1.5': '#16a34a', '2.0': '#ea580c', '3.0': '#dc2626', 'Total': '#111827' };
 
   const vacancyDatasets = vacancySeriesOrder
     .filter(series => vacancyData.some(row => row.Series === series))
     .map(series => {
-      const valuesByDate = new Map(
-        vacancyData
-          .filter(row => row.Series === series)
-          .map(row => [row.SnapshotDay.slice(0, 10), row.Available])
-      );
-
+      const valuesByDate = new Map(vacancyData.filter(row => row.Series === series).map(row => [row.SnapshotDay.slice(0, 10), row.Available]));
       return {
         label: vacancySeriesLabels[series] || series,
         data: vacancyLabels.map(date => valuesByDate.has(date) ? valuesByDate.get(date) : null),
-        borderColor: vacancyPalette[series],
-        backgroundColor: vacancyPalette[series],
-        borderWidth: 2,
-        pointRadius: 0,
-        pointHoverRadius: 4,
-        tension: 0.22,
-        cubicInterpolationMode: 'monotone',
-        decimation: {
-          enabled: true,
-          algorithm: 'lttb',
-          samples: 180
-        },
-        spanGaps: true
+        borderColor: vacancyPalette[series], backgroundColor: vacancyPalette[series],
+        borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
+        tension: 0.22, cubicInterpolationMode: 'monotone', spanGaps: true,
+        decimation: { enabled: true, algorithm: 'lttb', samples: 180 }
       };
     });
 
   new Chart(document.getElementById('vacancyTrendChart'), {
-    type: 'line',
-    data: {
-      labels: vacancyLabels,
-      datasets: vacancyDatasets
-    },
+    type: 'line', data: { labels: vacancyLabels, datasets: vacancyDatasets },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { display: true, position: 'top' },
-        tooltip: {
-          callbacks: {
-            title(items) {
-              return new Date(`${items[0].label}T00:00:00`).toLocaleDateString();
-            }
-          }
-        }
-      },
+      plugins: { legend: { display: true, position: 'top' } },
       scales: {
-        x: {
-          title: { display: true, text: 'Snapshot date' },
-          ticks: { maxTicksLimit: 12 }
-        },
-        y: {
-          beginAtZero: true,
-          title: { display: true, text: 'Immediately available apartments' }
-        }
+        x: { title: { display: true, text: 'Snapshot date' }, ticks: { maxTicksLimit: 12 } },
+        y: { beginAtZero: true, title: { display: true, text: 'Immediately available apartments' } }
       }
     }
   });
 </script>
 
 <style>
-  .vacancy-trend-chart-container {
-    width: 100%;
-    height: 600px;
-  }
-
-  #vacancyTrendChart {
-    width: 100% !important;
-    height: 100% !important;
-  }
-
-  @media (max-width: 700px) {
-    .vacancy-trend-chart-container { height: 500px; }
-  }
+  .vacancy-trend-chart-container { width: 100%; height: 600px; }
+  #vacancyTrendChart { width: 100% !important; height: 100% !important; }
+  @media (max-width: 700px) { .vacancy-trend-chart-container { height: 500px; } }
 </style>
 
 Site content generated on {{ site.time }} with data that was last refreshed on {{ rent.dataAsOf }}.
