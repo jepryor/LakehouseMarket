@@ -2,6 +2,12 @@
     "definition": {
         "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
         "contentVersion": "1.0.0.0",
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        },
         "triggers": {
             "Recurrence": {
                 "type": "Recurrence",
@@ -39,7 +45,7 @@
                 "type": "ApiConnection",
                 "runAfter": {"Get_PAT": ["Succeeded"]},
                 "inputs": {
-                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId"]}},
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
                     "method": "post",
                     "body": {
                         "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
@@ -51,9 +57,9 @@
             },
             "Kusto_InventoryAndAvailability": {
                 "type": "ApiConnection",
-                "runAfter": {"Get_PAT": ["Succeeded"]},
+                "runAfter": {"PUT_currentSummary.json": ["Succeeded"]},
                 "inputs": {
-                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId"]}},
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
                     "method": "post",
                     "body": {
                         "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
@@ -65,9 +71,9 @@
             },
             "Kusto_MonthlyAverageRent": {
                 "type": "ApiConnection",
-                "runAfter": {"Get_PAT": ["Succeeded"]},
+                "runAfter": {"PUT_lakehouseInventoryAndAvailability.json": ["Succeeded"]},
                 "inputs": {
-                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId"]}},
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
                     "method": "post",
                     "body": {
                         "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
@@ -79,9 +85,9 @@
             },
             "Kusto_MonthlyTrio": {
                 "type": "ApiConnection",
-                "runAfter": {"Get_PAT": ["Succeeded"]},
+                "runAfter": {"PUT_lakehouseMonthlyAverageRent.json": ["Succeeded"]},
                 "inputs": {
-                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId"]}},
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
                     "method": "post",
                     "body": {
                         "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
@@ -110,7 +116,6 @@
                 "runAfter": {"GET_currentSummary.json": ["Succeeded"]},
                 "inputs": {
                     "message": "Update Lakehouse current summary data",
-                    "committer": {"name": "James Pryor", "email": "jepryor@gmail.com"},
                     "content": "@base64(body('Kusto_CurrentSummary')?['value'])",
                     "sha": "@body('GET_currentSummary.json')?['sha']"
                 }
@@ -148,7 +153,6 @@
                 "runAfter": {"GET_lakehouseInventoryAndAvailability.json": ["Succeeded"]},
                 "inputs": {
                     "message": "Update Lakehouse inventory and availability trends",
-                    "committer": {"name": "James Pryor", "email": "jepryor@gmail.com"},
                     "content": "@base64(body('Kusto_InventoryAndAvailability')?['value'])",
                     "sha": "@body('GET_lakehouseInventoryAndAvailability.json')?['sha']"
                 }
@@ -186,7 +190,6 @@
                 "runAfter": {"GET_lakehouseMonthlyAverageRent.json": ["Succeeded"]},
                 "inputs": {
                     "message": "Update Lakehouse monthly average rent",
-                    "committer": {"name": "James Pryor", "email": "jepryor@gmail.com"},
                     "content": "@base64(body('Kusto_MonthlyAverageRent')?['value'])",
                     "sha": "@body('GET_lakehouseMonthlyAverageRent.json')?['sha']"
                 }
@@ -224,7 +227,6 @@
                 "runAfter": {"GET_lakehouseMonthlyTrio.json": ["Succeeded"]},
                 "inputs": {
                     "message": "Update Lakehouse monthly market trends",
-                    "committer": {"name": "James Pryor", "email": "jepryor@gmail.com"},
                     "content": "@base64(body('Kusto_MonthlyTrio')?['value'])",
                     "sha": "@body('GET_lakehouseMonthlyTrio.json')?['sha']"
                 }
@@ -249,7 +251,6 @@
     "parameters": {
         "$connections": {
             "type": "Object",
-            "defaultValue": {},
             "value": {
                 "keyvault": {
                     "id": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/providers/Microsoft.Web/locations/northcentralus/managedApis/keyvault",
