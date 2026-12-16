@@ -1,0 +1,248 @@
+{
+    "definition": {
+        "metadata": {
+            "notes": {}
+        },
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "Recurrence": {
+                "recurrence": {
+                    "interval": 1,
+                    "frequency": "Day",
+                    "timeZone": "Eastern Standard Time",
+                    "schedule": {
+                        "hours": [
+                            11,
+                            23
+                        ]
+                    }
+                },
+                "type": "Recurrence"
+            }
+        },
+        "actions": {
+            "Get_PAT": {
+                "runAfter": {},
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['keyvault']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/secrets/@{encodeURIComponent('LogicAppsPAT')}/value"
+                },
+                "runtimeConfiguration": {
+                    "secureData": {
+                        "properties": [
+                            "inputs",
+                            "outputs"
+                        ]
+                    }
+                }
+            },
+            "GET_GitHub_lakehouseInventoryAndAvailability.json": {
+                "runAfter": {
+                    "PUT_currentSummary.json_to_GitHub": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseInventoryAndAvailability.json",
+                    "method": "GET",
+                    "headers": {
+                        "Accept": "application/vnd.github.object",
+                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                        "X-GitHub-Api-Version": "2026-03-10"
+                    }
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "ComposeTrendPUTbody": {
+                "runAfter": {
+                    "GET_GitHub_lakehouseInventoryAndAvailability.json": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Compose",
+                "inputs": {
+                    "message": "WebDataUpdater rent.json update",
+                    "committer": {
+                        "name": "James Pryor",
+                        "email": "jepryor@gmail.com"
+                    },
+                    "content": "@base64(body('Kusto_Lakehouse_Trend_by_Bedroom')?['value'])",
+                    "sha": "@body('GET_GitHub_lakehouseInventoryAndAvailability.json')?['sha']"
+                }
+            },
+            "PUT_Trend_to_GitHub": {
+                "runAfter": {
+                    "ComposeTrendPUTbody": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseInventoryAndAvailability.json",
+                    "method": "PUT",
+                    "headers": {
+                        "Accept": "application/vnd.github+json",
+                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                        "X-GitHub-Api-Version": "2026-03-10"
+                    },
+                    "body": "@outputs('ComposeTrendPUTbody')"
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Kusto_CurrentSummary": {
+                "runAfter": {
+                    "Get_PAT": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['kusto']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "body": {
+                        "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
+                        "db": "data",
+                        "csl": "CurrentSummary()"
+                    },
+                    "path": "/ListKustoResults/false"
+                }
+            },
+            "GET_GitHub_rent.json": {
+                "runAfter": {
+                    "Kusto_Lakehouse_Trend_by_Bedroom": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/currentSummary.json",
+                    "method": "GET",
+                    "headers": {
+                        "Accept": "application/vnd.github.object",
+                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                        "X-GitHub-Api-Version": "2026-03-10"
+                    }
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "currentSummaryPUTbody": {
+                "runAfter": {
+                    "GET_GitHub_rent.json": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Compose",
+                "inputs": {
+                    "message": "WebDataUpdater rent.json update",
+                    "committer": {
+                        "name": "James Pryor",
+                        "email": "jepryor@gmail.com"
+                    },
+                    "content": "@base64(body('Kusto_CurrentSummary')?['value'])",
+                    "sha": "@body('GET_GitHub_rent.json')?['sha']"
+                }
+            },
+            "PUT_currentSummary.json_to_GitHub": {
+                "runAfter": {
+                    "currentSummaryPUTbody": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "Http",
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/currentSummary.json",
+                    "method": "PUT",
+                    "headers": {
+                        "Accept": "application/vnd.github+json",
+                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                        "X-GitHub-Api-Version": "2026-03-10"
+                    },
+                    "body": "@outputs('currentSummaryPUTbody')"
+                },
+                "runtimeConfiguration": {
+                    "contentTransfer": {
+                        "transferMode": "Chunked"
+                    }
+                }
+            },
+            "Kusto_Lakehouse_Trend_by_Bedroom": {
+                "runAfter": {
+                    "Kusto_CurrentSummary": [
+                        "Succeeded"
+                    ]
+                },
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['kusto-1']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "body": {
+                        "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
+                        "db": "data",
+                        "csl": "TrendLakehouseInventoryAndAvailability()"
+                    },
+                    "path": "/ListKustoResults/false"
+                }
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "keyvault": {
+                    "id": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/providers/Microsoft.Web/locations/northcentralus/managedApis/keyvault",
+                    "connectionId": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/resourceGroups/LakehouseStats/providers/Microsoft.Web/connections/keyvault",
+                    "connectionName": "keyvault",
+                    "connectionProperties": {}
+                },
+                "kusto": {
+                    "id": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/providers/Microsoft.Web/locations/northcentralus/managedApis/kusto",
+                    "connectionId": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/resourceGroups/LakehouseStats/providers/Microsoft.Web/connections/kusto-1",
+                    "connectionName": "kusto-1",
+                    "connectionProperties": {}
+                },
+                "kusto-1": {
+                    "id": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/providers/Microsoft.Web/locations/northcentralus/managedApis/kusto",
+                    "connectionId": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/resourceGroups/LakehouseStats/providers/Microsoft.Web/connections/kusto-1",
+                    "connectionName": "kusto-1",
+                    "connectionProperties": {}
+                }
+            }
+        }
+    }
+}
