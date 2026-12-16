@@ -51,7 +51,7 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
   const seriesLabels = {
     '0.0': 'Studio',
     '1.0': '1 Bedroom',
-    '1.5': '1.5 Bedroom',
+    '1.5': '1 Bed + Den',
     '2.0': '2 Bedroom',
     '3.0': '3+ Bedroom',
     'Total': 'Total'
