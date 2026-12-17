@@ -274,6 +274,40 @@ button {
 
 .footer-inner p { margin: 0; }
 
+.recipe-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 14px 0 4px;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.made-seal {
+  border: 1px solid var(--success);
+  background: #2d3f35;
+  color: #d7eadc;
+}
+
+.unmade-seal {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+
+.sidebar-made,
+.sidebar-unmade {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-weight: 900;
+}
+
+.sidebar-made { color: var(--heading); }
+.sidebar-unmade { color: var(--text-muted); }
+
 @media (min-width: 760px) {
   .header-inner {
     flex-direction: row;

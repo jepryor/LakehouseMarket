@@ -4,6 +4,7 @@ title: Gruyère Bacon Scalloped Potatoes
 subtitle: Magnifique 4-Quart Slow Cooker Edition
 emoji: 🥔
 accent: '#f7d774'
+made: false
 ---
 
 <div class="card">

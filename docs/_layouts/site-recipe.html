@@ -33,6 +33,7 @@
             {% if page.subtitle %}<p class="recipe-subtitle"><strong>{{ page.subtitle }}</strong></p>{% endif %}
             <button id="wakeBtn" class="off" type="button">Keep Screen Awake: OFF</button>
             <div id="status" class="status" role="status"></div>
+            {% if page.made == true %}<p class="recipe-seal made-seal" aria-label="Made and endorsed"><span aria-hidden="true">★</span> James made this and liked it</p>{% else %}<p class="recipe-seal unmade-seal" aria-label="Not yet made"><span aria-hidden="true">○</span> Not yet made</p>{% endif %}
           </header>
           {{ content }}
         </article>
@@ -45,7 +46,7 @@
             <ul class="recipe-nav">
               {% assign sorted_recipes = site.recipes | sort: 'title' %}
               {% for recipe in sorted_recipes %}
-                <li><a href="{{ recipe.url | relative_url }}"{% if page.url == recipe.url %} aria-current="page"{% endif %}><span aria-hidden="true">{{ recipe.emoji | default: '🍽️' }}</span>{{ recipe.title }}</a></li>
+                <li><a href="{{ recipe.url | relative_url }}"{% if page.url == recipe.url %} aria-current="page"{% endif %}><span aria-hidden="true">{{ recipe.emoji | default: '🍽️' }}</span>{{ recipe.title }}{% if recipe.made == true %}<span class="sidebar-made" title="Made and liked">★</span>{% else %}<span class="sidebar-unmade" title="Not yet made">○</span>{% endif %}</a></li>
               {% endfor %}
             </ul>
           </nav>

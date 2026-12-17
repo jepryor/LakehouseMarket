@@ -46,6 +46,7 @@
                   <a href="{{ recipe.url | relative_url }}"{% if page.url == recipe.url %} aria-current="page"{% endif %}>
                     <span aria-hidden="true">{{ recipe.emoji | default: '🍽️' }}</span>
                     {{ recipe.title }}
+                    {% if recipe.made == true %}<span class="sidebar-made" title="Made and liked">★</span>{% else %}<span class="sidebar-unmade" title="Not yet made">○</span>{% endif %}
                   </a>
                 </li>
               {% endfor %}

@@ -3,6 +3,7 @@ layout: site-recipe
 title: Microwave Hot Dog
 subtitle: One Hot Dog, Maximum Simplicity
 emoji: 🌭
+made: true
 ---
 
 <div class="card">

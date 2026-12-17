@@ -3,6 +3,7 @@ layout: site-recipe
 title: Garlic Parmesan Cream
 subtitle: A creamy, savory sauce for Buffalo heat
 emoji: 🧄
+made: true
 ---
 
 <div class="card">

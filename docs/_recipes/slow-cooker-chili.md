@@ -3,6 +3,7 @@ layout: site-recipe
 title: Slow Cooker Chili
 subtitle: Deeply Browned, Slow-Simmered Version
 emoji: 🌶️
+made: true
 ---
 
 <div class="card">
