@@ -1,6 +1,6 @@
 ---
 layout: site-recipe
-title: Garlic Parmesan Cream
+title: Garlic Parmesan Cream Sauce
 subtitle: A creamy, savory sauce for Buffalo heat
 emoji: 🧄
 made: true
@@ -10,12 +10,12 @@ made: true
 <h2>Ingredients</h2>
 <label><input type="checkbox"> 3 tbsp plain Greek yogurt</label>
 <label><input type="checkbox"> 1 tbsp mayonnaise</label>
-<label><input type="checkbox"> 1 tbsp grated Parmesan</label>
-<label><input type="checkbox"> ½ small garlic clove, finely minced or grated</label>
+<label><input type="checkbox"> 1-2 tbsp grated Parmesan</label>
+<label><input type="checkbox"> 1 garlic clove, finely minced or grated</label>
 <label><input type="checkbox"> ¼ tsp Worcestershire sauce</label>
 <label><input type="checkbox"> Generous pinch of black pepper</label>
 <label><input type="checkbox"> Tiny pinch of salt (optional)</label>
-<label><input type="checkbox"> Tiny splash of cider vinegar (optional)</label>
+<label><input type="checkbox"> Tiny splash of cider vinegar (optional - adds a nice zing)</label>
 </div>
 
 <div class="card">

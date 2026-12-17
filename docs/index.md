@@ -10,11 +10,11 @@ Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with 
 
 | Bedrooms | Available | Average Rent / 30-Day Trend |
 |:----------|---------:|---------------------:|
-| Studio | {{ rent.StudioCount }} | ${{ rent.AvgRent_0BR }} {% if rent.Trend_0BR == "Up" %}🔼{% elsif rent.Trend_0BR == "Down" %}🔽{% else %}➡️{% endif %} |
-| One Bedroom | {{ rent["1brCount"] }} | ${{ rent.AvgRent_1BR }} {% if rent.Trend_1BR == "Up" %}🔼{% elsif rent.Trend_1BR == "Down" %}🔽{% else %}➡️{% endif %} |
-| One Bedroom + Den | {{ rent["1brDenCount"] }} | ${{ rent.AvgRent_1BRDen }} {% if rent.Trend_1BRDen == "Up" %}🔼{% elsif rent.Trend_1BRDen == "Down" %}🔽{% else %}➡️{% endif %} |
-| Two Bedroom | {{ rent["2brCount"] }} | ${{ rent.AvgRent_2BR }} {% if rent.Trend_2BR == "Up" %}🔼{% elsif rent.Trend_2BR == "Down" %}🔽{% else %}➡️{% endif %} |
-| Three Bedroom | {{ rent["3brCount"] }} | ${{ rent.AvgRent_3BR }} {% if rent.Trend_3BR == "Up" %}🔼{% elsif rent.Trend_3BR == "Down" %}🔽{% else %}➡️{% endif %} |
+| [Studio <span aria-hidden="true">↗</span>](https://www.lakehouselps.com/floor-plans/apartments?studio=0){:target="_blank" rel="noopener noreferrer"} | {{ rent.StudioCount }} | ${{ rent.AvgRent_0BR }} {% if rent.Trend_0BR == "Up" %}🔼{% elsif rent.Trend_0BR == "Down" %}🔽{% else %}➡️{% endif %} |
+| [One Bedroom <span aria-hidden="true">↗</span>](https://www.lakehouselps.com/floor-plans/apartments?one_bed=1){:target="_blank" rel="noopener noreferrer"} | {{ rent["1brCount"] }} | ${{ rent.AvgRent_1BR }} {% if rent.Trend_1BR == "Up" %}🔼{% elsif rent.Trend_1BR == "Down" %}🔽{% else %}➡️{% endif %} |
+| [One Bedroom + Den <span aria-hidden="true">↗</span>](https://www.lakehouselps.com/floor-plans/apartments?one_bed_den=1){:target="_blank" rel="noopener noreferrer"} | {{ rent["1brDenCount"] }} | ${{ rent.AvgRent_1BRDen }} {% if rent.Trend_1BRDen == "Up" %}🔼{% elsif rent.Trend_1BRDen == "Down" %}🔽{% else %}➡️{% endif %} |
+| [Two Bedroom <span aria-hidden="true">↗</span>](https://www.lakehouselps.com/floor-plans/apartments?two_bed=2){:target="_blank" rel="noopener noreferrer"} | {{ rent["2brCount"] }} | ${{ rent.AvgRent_2BR }} {% if rent.Trend_2BR == "Up" %}🔼{% elsif rent.Trend_2BR == "Down" %}🔽{% else %}➡️{% endif %} |
+| [Three Bedroom <span aria-hidden="true">↗</span>](https://www.lakehouselps.com/floor-plans/apartments?three_bed=3){:target="_blank" rel="noopener noreferrer"} | {{ rent["3brCount"] }} | ${{ rent.AvgRent_3BR }} {% if rent.Trend_3BR == "Up" %}🔼{% elsif rent.Trend_3BR == "Down" %}🔽{% else %}➡️{% endif %} |
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 
