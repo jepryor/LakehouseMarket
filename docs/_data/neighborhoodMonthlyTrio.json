@@ -1,0 +1,21 @@
+[
+  {"Month":"2026-01-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2810,"AverageInventory":13.2,"AverageAvailable":8.1},
+  {"Month":"2026-02-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2845,"AverageInventory":12.7,"AverageAvailable":7.8},
+  {"Month":"2026-03-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2875,"AverageInventory":11.9,"AverageAvailable":7.4},
+  {"Month":"2026-04-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2902,"AverageInventory":10.8,"AverageAvailable":6.9},
+  {"Month":"2026-05-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2888,"AverageInventory":10.2,"AverageAvailable":6.5},
+  {"Month":"2026-06-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2864,"AverageInventory":9.7,"AverageAvailable":6.2},
+  {"Month":"2026-07-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2838,"AverageInventory":9.1,"AverageAvailable":5.8},
+  {"Month":"2026-08-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2815,"AverageInventory":8.8,"AverageAvailable":5.5},
+  {"Month":"2026-09-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2798,"AverageInventory":8.5,"AverageAvailable":5.3},
+  {"Month":"2026-10-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2788,"AverageInventory":8.2,"AverageAvailable":5.1},
+  {"Month":"2026-11-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2779,"AverageInventory":8.0,"AverageAvailable":5.0},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2784,"AverageInventory":8.0,"AverageAvailable":6.0},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Versa","Series":"Total","AverageRent":2385,"AverageInventory":19.0,"AverageAvailable":14.0},
+  {"Month":"2026-11-01T00:00:00Z","Property":"Versa","Series":"Total","AverageRent":2410,"AverageInventory":21.4,"AverageAvailable":16.2},
+  {"Month":"2026-10-01T00:00:00Z","Property":"Versa","Series":"Total","AverageRent":2435,"AverageInventory":22.8,"AverageAvailable":17.1},
+  {"Month":"2026-12-01T00:00:00Z","Property":"The Westley","Series":"Total","AverageRent":2528,"AverageInventory":14.0,"AverageAvailable":9.0},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Juniper","Series":"Total","AverageRent":2322,"AverageInventory":16.0,"AverageAvailable":11.0},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Marlow","Series":"Total","AverageRent":2460,"AverageInventory":21.0,"AverageAvailable":15.0},
+  {"Month":"2026-12-01T00:00:00Z","Property":"10x Living","Series":"Total","AverageRent":2148,"AverageInventory":27.0,"AverageAvailable":18.0}
+]

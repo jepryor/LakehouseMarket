@@ -1,0 +1,30 @@
+.create-or-alter function with (
+    docstring = "Produces Lakehouse neighborhood daily inventory and immediately available inventory by property and bedroom count. Export to docs/_data/neighborhoodInventoryAndAvailability.json for around-the-neighborhood.md."
+)
+NeighborhoodInventoryAndAvailability()
+{
+let DailySnapshots = rentDatav2
+| summarize LastSnapshot=max(_runDate) by SnapshotDay=startofday(_runDate);
+let DailyMetrics = rentDatav2
+| join kind=inner DailySnapshots on $left._runDate == $right.LastSnapshot
+| join kind=inner (
+    floorPlansv2
+    | project planId, bedrooms, label
+    | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+) on planId
+| summarize
+    Inventory=count(),
+    Available=countif(dateAvailable <= _runDate)
+  by SnapshotDay, property, bedrooms;
+union
+(
+    DailyMetrics
+    | project SnapshotDay, Property=property, Series=tostring(bedrooms), Inventory, Available
+),
+(
+    DailyMetrics
+    | summarize Inventory=sum(Inventory), Available=sum(Available) by SnapshotDay, property
+    | project SnapshotDay, Property=property, Series="Total", Inventory, Available
+)
+| order by SnapshotDay asc, Property asc, Series asc
+}

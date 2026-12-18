@@ -1,0 +1,27 @@
+.create-or-alter function with (
+    docstring = "Produces Lakehouse neighborhood average monthly rent by property and bedroom count. Export to docs/_data/neighborhoodMonthlyAverageRent.json for around-the-neighborhood.md."
+)
+NeighborhoodMonthlyAverageRent()
+{
+let MonthlyByPropertyBedroom = rentDatav2
+| join kind=inner (
+    floorPlansv2
+    | project planId, bedrooms, label
+) on planId
+| extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+| extend Month=startofmonth(_runDate)
+| summarize AverageRent=round(avg(toreal(price)), 0) by Month, property, bedrooms;
+let MonthlyTotal = rentDatav2
+| extend Month=startofmonth(_runDate)
+| summarize AverageRent=round(avg(toreal(price)), 0) by Month, property;
+union
+(
+    MonthlyByPropertyBedroom
+    | project Month, Property=property, Series=tostring(bedrooms), AverageRent
+),
+(
+    MonthlyTotal
+    | project Month, Property=property, Series="Total", AverageRent
+)
+| order by Month asc, Property asc, Series asc
+}

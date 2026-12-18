@@ -1,0 +1,11 @@
+[
+  {"Month":"2026-09-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2798},
+  {"Month":"2026-10-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2788},
+  {"Month":"2026-11-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2779},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Lakehouse","Series":"Total","AverageRent":2784},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Versa","Series":"Total","AverageRent":2385},
+  {"Month":"2026-12-01T00:00:00Z","Property":"The Westley","Series":"Total","AverageRent":2528},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Juniper","Series":"Total","AverageRent":2322},
+  {"Month":"2026-12-01T00:00:00Z","Property":"Marlow","Series":"Total","AverageRent":2460},
+  {"Month":"2026-12-01T00:00:00Z","Property":"10x Living","Series":"Total","AverageRent":2148}
+]

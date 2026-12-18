@@ -1,0 +1,21 @@
+[
+  {"SnapshotDay":"2026-12-11T00:00:00Z","Property":"Lakehouse","Series":"Total","Inventory":9,"Available":7},
+  {"SnapshotDay":"2026-12-12T00:00:00Z","Property":"Lakehouse","Series":"Total","Inventory":9,"Available":7},
+  {"SnapshotDay":"2026-12-13T00:00:00Z","Property":"Lakehouse","Series":"Total","Inventory":8,"Available":6},
+  {"SnapshotDay":"2026-12-14T00:00:00Z","Property":"Lakehouse","Series":"Total","Inventory":8,"Available":6},
+  {"SnapshotDay":"2026-12-15T00:00:00Z","Property":"Lakehouse","Series":"Total","Inventory":8,"Available":6},
+  {"SnapshotDay":"2026-12-16T00:00:00Z","Property":"Lakehouse","Series":"Total","Inventory":8,"Available":6},
+  {"SnapshotDay":"2026-12-17T00:00:00Z","Property":"Lakehouse","Series":"Total","Inventory":8,"Available":6},
+  {"SnapshotDay":"2026-12-11T00:00:00Z","Property":"Versa","Series":"Total","Inventory":21,"Available":15},
+  {"SnapshotDay":"2026-12-13T00:00:00Z","Property":"Versa","Series":"Total","Inventory":20,"Available":15},
+  {"SnapshotDay":"2026-12-15T00:00:00Z","Property":"Versa","Series":"Total","Inventory":19,"Available":14},
+  {"SnapshotDay":"2026-12-17T00:00:00Z","Property":"Versa","Series":"Total","Inventory":19,"Available":14},
+  {"SnapshotDay":"2026-12-15T00:00:00Z","Property":"The Westley","Series":"Total","Inventory":15,"Available":10},
+  {"SnapshotDay":"2026-12-17T00:00:00Z","Property":"The Westley","Series":"Total","Inventory":14,"Available":9},
+  {"SnapshotDay":"2026-12-15T00:00:00Z","Property":"Juniper","Series":"Total","Inventory":17,"Available":12},
+  {"SnapshotDay":"2026-12-17T00:00:00Z","Property":"Juniper","Series":"Total","Inventory":16,"Available":11},
+  {"SnapshotDay":"2026-12-15T00:00:00Z","Property":"Marlow","Series":"Total","Inventory":22,"Available":16},
+  {"SnapshotDay":"2026-12-17T00:00:00Z","Property":"Marlow","Series":"Total","Inventory":21,"Available":15},
+  {"SnapshotDay":"2026-12-15T00:00:00Z","Property":"10x Living","Series":"Total","Inventory":29,"Available":20},
+  {"SnapshotDay":"2026-12-17T00:00:00Z","Property":"10x Living","Series":"Total","Inventory":27,"Available":18}
+]

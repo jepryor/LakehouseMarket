@@ -1,0 +1,45 @@
+.create-or-alter function with (
+    docstring = "Produces Lakehouse neighborhood monthly average rent, inventory, and immediately available inventory by property and bedroom count. Export to docs/_data/neighborhoodMonthlyTrio.json for around-the-neighborhood.md."
+)
+NeighborhoodMonthlyTrio()
+{
+let DailySnapshots = rentDatav2
+| summarize LastSnapshot=max(_runDate) by SnapshotDay=startofday(_runDate);
+let DailyByPropertyBedroom = rentDatav2
+| join kind=inner DailySnapshots on $left._runDate == $right.LastSnapshot
+| join kind=inner (
+    floorPlansv2
+    | project planId, bedrooms, label
+    | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
+) on planId
+| extend Month=startofmonth(SnapshotDay)
+| summarize
+    DailyRent=avg(toreal(price)),
+    DailyInventory=count(),
+    DailyAvailable=countif(dateAvailable <= _runDate)
+  by Month, SnapshotDay, property, bedrooms;
+let MonthlyByPropertyBedroom = DailyByPropertyBedroom
+| summarize
+    AverageRent=round(avg(DailyRent), 0),
+    AverageInventory=round(avg(toreal(DailyInventory)), 1),
+    AverageAvailable=round(avg(toreal(DailyAvailable)), 1)
+  by Month, property, bedrooms
+| project Month, Property=property, Series=tostring(bedrooms), AverageRent, AverageInventory, AverageAvailable;
+let DailyTotal = rentDatav2
+| join kind=inner DailySnapshots on $left._runDate == $right.LastSnapshot
+| summarize
+    DailyRent=avg(toreal(price)),
+    DailyInventory=count(),
+    DailyAvailable=countif(dateAvailable <= _runDate)
+  by SnapshotDay, property
+| extend Month=startofmonth(SnapshotDay);
+let MonthlyTotal = DailyTotal
+| summarize
+    AverageRent=round(avg(DailyRent), 0),
+    AverageInventory=round(avg(toreal(DailyInventory)), 1),
+    AverageAvailable=round(avg(toreal(DailyAvailable)), 1)
+  by Month, property
+| project Month, Property=property, Series="Total", AverageRent, AverageInventory, AverageAvailable;
+union MonthlyByPropertyBedroom, MonthlyTotal
+| order by Month asc, Property asc, Series asc
+}
