@@ -6,7 +6,7 @@ title: Lakehouse Monthly Market Summary
 
 # Today's Summary
 
-<p class="summary-neighborhood-link"><a href="{{ '/around-the-neighborhood/' | relative_url }}">Check out rent trends at other properties in Downtown Columbia ↗</a></p>
+<p class="summary-neighborhood-link"><a href="{{ '/around-the-neighborhood.html' | relative_url }}">Check out rent trends at other properties in Downtown Columbia</a></p>
 
 Lakehouse is currently advertising **{{ rent.TotalListings }}** apartments with **{{ rent.AvailableNow }}** available for immediate occupancy. The vacancy rate is {{ rent.pctVacant }}%.
 

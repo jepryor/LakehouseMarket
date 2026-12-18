@@ -21,30 +21,13 @@
             <small>{{ site.description }}</small>
           </span>
         </a>
-
-        <nav class="main-nav" aria-label="Primary navigation">
-          {% for item in site.navigation %}
-            {% if item.children %}
-              <details class="nav-dropdown">
-                <summary>{{ item.title }}</summary>
-                <div class="nav-dropdown-menu">
-                  {% for child in item.children %}
-                    <a href="{{ child.url | relative_url }}"{% if page.url == child.url %} aria-current="page"{% endif %}>{{ child.title }}</a>
-                  {% endfor %}
-                </div>
-              </details>
-            {% else %}
-              <a href="{{ item.url | relative_url }}"{% if page.url == item.url or item.title == 'Recipes' and page.collection == 'recipes' %} aria-current="page"{% endif %}>{{ item.title }}</a>
-            {% endif %}
-          {% endfor %}
-        </nav>
       </div>
     </header>
 
     <nav class="breadcrumb-nav" aria-label="Breadcrumb">
       <ol>
         <li><a href="{{ '/' | relative_url }}">Rent summaries</a></li>
-        {% if page.url == '/around-the-neighborhood/' %}
+        {% if page.url == '/around-the-neighborhood.html' or page.url == '/around-the-neighborhood/' %}
           <li aria-current="page">Around the Neighborhood</li>
         {% elsif page.url == '/' %}
           <li aria-current="page">Lakehouse Market Summary</li>

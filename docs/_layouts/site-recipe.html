@@ -17,22 +17,6 @@
           <span class="brand-mark" aria-hidden="true">LM</span>
           <span><strong>{{ site.title }}</strong><small>{{ site.description }}</small></span>
         </a>
-        <nav class="main-nav" aria-label="Primary navigation">
-          {% for item in site.navigation %}
-            {% if item.children %}
-              <details class="nav-dropdown">
-                <summary>{{ item.title }}</summary>
-                <div class="nav-dropdown-menu">
-                  {% for child in item.children %}
-                    <a href="{{ child.url | relative_url }}"{% if page.url == child.url %} aria-current="page"{% endif %}>{{ child.title }}</a>
-                  {% endfor %}
-                </div>
-              </details>
-            {% else %}
-              <a href="{{ item.url | relative_url }}"{% if page.url == item.url or item.title == 'Recipes' and page.collection == 'recipes' %} aria-current="page"{% endif %}>{{ item.title }}</a>
-            {% endif %}
-          {% endfor %}
-        </nav>
       </div>
     </header>
 
