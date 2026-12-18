@@ -83,7 +83,12 @@ A current snapshot of Lakehouse and nearby apartment communities.
       const valuesByLabel = new Map(
         data
           .filter(row => row.Property === property && row.Series === 'Total')
-          .map(row => [row[monthField].slice(0, 7), row[field]])
+          .map(row => [
+            monthField === 'Month'
+              ? row[monthField].slice(0, 7)
+              : row[monthField].slice(0, 10),
+            row[field]
+          ])
       );
 
       return {
