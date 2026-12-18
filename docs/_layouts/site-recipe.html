@@ -25,6 +25,14 @@
       </div>
     </header>
 
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ '/' | relative_url }}">Rent summaries</a></li>
+        <li><a href="{{ '/recipes/' | relative_url }}">Recipes</a></li>
+        <li aria-current="page">{{ page.title | escape }}</li>
+      </ol>
+    </nav>
+
     <div class="page-shell">
       <main id="main-content" class="main-content">
         <article class="recipe-page">

@@ -30,6 +30,19 @@
       </div>
     </header>
 
+    <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ '/' | relative_url }}">Rent summaries</a></li>
+        {% if page.url == '/around-the-neighborhood/' %}
+          <li aria-current="page">Around the Neighborhood</li>
+        {% elsif page.url == '/' %}
+          <li aria-current="page">Lakehouse Market Summary</li>
+        {% elsif page.url %}
+          <li aria-current="page">{{ page.title | escape }}</li>
+        {% endif %}
+      </ol>
+    </nav>
+
     <div class="page-shell">
       <main id="main-content" class="main-content">
         {{ content }}

@@ -308,6 +308,50 @@ button {
 .sidebar-made { color: var(--heading); }
 .sidebar-unmade { color: var(--text-muted); }
 
+.breadcrumb-nav {
+  width: min(calc(100% - 32px), var(--max-width));
+  margin-inline: auto;
+  padding: 10px 0 0;
+}
+
+.breadcrumb-nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.breadcrumb-nav li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb-nav li + li::before {
+  content: "›";
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.breadcrumb-nav a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.breadcrumb-nav a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.breadcrumb-nav [aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
 @media (min-width: 760px) {
   .header-inner {
     flex-direction: row;
