@@ -328,22 +328,191 @@
                     "body": "@outputs('Compose_lakehouseMonthlyTrio.json')"
                 }
             },
+
+            "Kusto_NeighborhoodCurrentSummary": {
+                "type": "ApiConnection",
+                "runAfter": {"PUT_lakehouseMonthlyTrio.json": ["Succeeded"]},
+                "inputs": {
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
+                    "method": "post",
+                    "body": {
+                        "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
+                        "db": "data",
+                        "csl": "NeighborhoodCurrentSummary()"
+                    },
+                    "path": "/ListKustoResults/false"
+                }
+            },
+            "Kusto_NeighborhoodInventoryAndAvailability": {
+                "type": "ApiConnection",
+                "runAfter": {"PUT_neighborhoodCurrentSummary.json": ["Succeeded"]},
+                "inputs": {
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
+                    "method": "post",
+                    "body": {
+                        "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
+                        "db": "data",
+                        "csl": "NeighborhoodInventoryAndAvailability()"
+                    },
+                    "path": "/ListKustoResults/false"
+                }
+            },
+            "Kusto_NeighborhoodMonthlyAverageRent": {
+                "type": "ApiConnection",
+                "runAfter": {"PUT_neighborhoodInventoryAndAvailability.json": ["Succeeded"]},
+                "inputs": {
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
+                    "method": "post",
+                    "body": {
+                        "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
+                        "db": "data",
+                        "csl": "NeighborhoodMonthlyAverageRent()"
+                    },
+                    "path": "/ListKustoResults/false"
+                }
+            },
+            "Kusto_NeighborhoodMonthlyTrio": {
+                "type": "ApiConnection",
+                "runAfter": {"PUT_neighborhoodMonthlyAverageRent.json": ["Succeeded"]},
+                "inputs": {
+                    "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
+                    "method": "post",
+                    "body": {
+                        "cluster": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/",
+                        "db": "data",
+                        "csl": "NeighborhoodMonthlyTrio()"
+                    },
+                    "path": "/ListKustoResults/false"
+                }
+            },
+
+            "GET_neighborhoodCurrentSummary.json": {
+                "type": "Http",
+                "runAfter": {"Kusto_NeighborhoodCurrentSummary": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodCurrentSummary.json?ref=botBranch",
+                    "method": "GET",
+                    "headers": {"Accept": "application/vnd.github.object", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"}
+                }
+            },
+            "Compose_neighborhoodCurrentSummary.json": {
+                "type": "Compose",
+                "runAfter": {"GET_neighborhoodCurrentSummary.json": ["Succeeded"]},
+                "inputs": {
+                    "message": "Update neighborhood current summary",
+                    "content": "@base64(body('Kusto_NeighborhoodCurrentSummary')?['value'])",
+                    "sha": "@body('GET_neighborhoodCurrentSummary.json')?['sha']",
+                    "branch": "botBranch"
+                }
+            },
+            "PUT_neighborhoodCurrentSummary.json": {
+                "type": "Http",
+                "runAfter": {"Compose_neighborhoodCurrentSummary.json": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodCurrentSummary.json",
+                    "method": "PUT",
+                    "headers": {"Accept": "application/vnd.github+json", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"},
+                    "body": "@outputs('Compose_neighborhoodCurrentSummary.json')"
+                }
+            },
+
+            "GET_neighborhoodInventoryAndAvailability.json": {
+                "type": "Http",
+                "runAfter": {"Kusto_NeighborhoodInventoryAndAvailability": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodInventoryAndAvailability.json?ref=botBranch",
+                    "method": "GET",
+                    "headers": {"Accept": "application/vnd.github.object", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"}
+                }
+            },
+            "Compose_neighborhoodInventoryAndAvailability.json": {
+                "type": "Compose",
+                "runAfter": {"GET_neighborhoodInventoryAndAvailability.json": ["Succeeded"]},
+                "inputs": {
+                    "message": "Update neighborhood inventory and availability",
+                    "content": "@base64(body('Kusto_NeighborhoodInventoryAndAvailability')?['value'])",
+                    "sha": "@body('GET_neighborhoodInventoryAndAvailability.json')?['sha']",
+                    "branch": "botBranch"
+                }
+            },
+            "PUT_neighborhoodInventoryAndAvailability.json": {
+                "type": "Http",
+                "runAfter": {"Compose_neighborhoodInventoryAndAvailability.json": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodInventoryAndAvailability.json",
+                    "method": "PUT",
+                    "headers": {"Accept": "application/vnd.github+json", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"},
+                    "body": "@outputs('Compose_neighborhoodInventoryAndAvailability.json')"
+                }
+            },
+
+            "GET_neighborhoodMonthlyAverageRent.json": {
+                "type": "Http",
+                "runAfter": {"Kusto_NeighborhoodMonthlyAverageRent": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodMonthlyAverageRent.json?ref=botBranch",
+                    "method": "GET",
+                    "headers": {"Accept": "application/vnd.github.object", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"}
+                }
+            },
+            "Compose_neighborhoodMonthlyAverageRent.json": {
+                "type": "Compose",
+                "runAfter": {"GET_neighborhoodMonthlyAverageRent.json": ["Succeeded"]},
+                "inputs": {
+                    "message": "Update neighborhood monthly average rent",
+                    "content": "@base64(body('Kusto_NeighborhoodMonthlyAverageRent')?['value'])",
+                    "sha": "@body('GET_neighborhoodMonthlyAverageRent.json')?['sha']",
+                    "branch": "botBranch"
+                }
+            },
+            "PUT_neighborhoodMonthlyAverageRent.json": {
+                "type": "Http",
+                "runAfter": {"Compose_neighborhoodMonthlyAverageRent.json": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodMonthlyAverageRent.json",
+                    "method": "PUT",
+                    "headers": {"Accept": "application/vnd.github+json", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"},
+                    "body": "@outputs('Compose_neighborhoodMonthlyAverageRent.json')"
+                }
+            },
+
+            "GET_neighborhoodMonthlyTrio.json": {
+                "type": "Http",
+                "runAfter": {"Kusto_NeighborhoodMonthlyTrio": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodMonthlyTrio.json?ref=botBranch",
+                    "method": "GET",
+                    "headers": {"Accept": "application/vnd.github.object", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"}
+                }
+            },
+            "Compose_neighborhoodMonthlyTrio.json": {
+                "type": "Compose",
+                "runAfter": {"GET_neighborhoodMonthlyTrio.json": ["Succeeded"]},
+                "inputs": {
+                    "message": "Update neighborhood monthly market trends",
+                    "content": "@base64(body('Kusto_NeighborhoodMonthlyTrio')?['value'])",
+                    "sha": "@body('GET_neighborhoodMonthlyTrio.json')?['sha']",
+                    "branch": "botBranch"
+                }
+            },
+            "PUT_neighborhoodMonthlyTrio.json": {
+                "type": "Http",
+                "runAfter": {"Compose_neighborhoodMonthlyTrio.json": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/neighborhoodMonthlyTrio.json",
+                    "method": "PUT",
+                    "headers": {"Accept": "application/vnd.github+json", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"},
+                    "body": "@outputs('Compose_neighborhoodMonthlyTrio.json')"
+                }
+            },
             "MERGE_botBranch_into_main": {
                 "type": "Http",
-                "runAfter": {"PUT_lakehouseMonthlyTrio.json": ["Succeeded"]},
+                "runAfter": {"PUT_neighborhoodMonthlyTrio.json": ["Succeeded"]},
                 "inputs": {
                     "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/merges",
                     "method": "POST",
-                    "headers": {
-                        "Accept": "application/vnd.github+json",
-                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
-                        "X-GitHub-Api-Version": "2026-03-10"
-                    },
-                    "body": {
-                        "base": "main",
-                        "head": "botBranch",
-                        "commit_message": "Update Lakehouse market data"
-                    }
+                    "headers": {"Accept": "application/vnd.github+json", "Authorization": "Bearer @{body('Get_PAT')?['value']}", "X-GitHub-Api-Version": "2026-03-10"},
+                    "body": {"base": "main", "head": "botBranch", "commit_message": "Update Lakehouse and neighborhood market data"}
                 }
             }
         },

@@ -18,7 +18,11 @@ let Snapshot30DaysAgo = toscalar(
 );
 let Current = rentDatav2
 | where _runDate == LatestSnapshot
-| join kind=inner floorPlansv2 on planId
+| join kind=inner (
+    floorPlansv2
+    | summarize arg_max(_runDate, *) by planId, property
+    | project planId, property, bedrooms, label
+) on property, planId
 | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
 | extend whenAvailable = datetime_diff('day', dateAvailable, _runDate)
 | summarize
@@ -34,11 +38,14 @@ let Current = rentDatav2
     3brCount = countif(bedrooms == 3),
     TotalListings = count(),
     AvailableNow = countif(whenAvailable == 0)
-  by property
-| extend pctVacant = round((toreal(AvailableNow) / toreal(TotalListings)) * 100, 1);
+  by property;
 let LatestRent = rentDatav2
 | where _runDate == LatestSnapshot
-| join kind=inner floorPlansv2 on planId
+| join kind=inner (
+    floorPlansv2
+    | summarize arg_max(_runDate, *) by planId, property
+    | project planId, property, bedrooms, label
+) on property, planId
 | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
 | summarize
     AvgRent_0BR_Latest = iff(isnan(avgif(toreal(price), bedrooms == 0)), double(null), round(avgif(toreal(price), bedrooms == 0))),
@@ -49,7 +56,11 @@ let LatestRent = rentDatav2
   by property;
 let Rent30DaysAgo = rentDatav2
 | where _runDate == Snapshot30DaysAgo
-| join kind=inner floorPlansv2 on planId
+| join kind=inner (
+    floorPlansv2
+    | summarize arg_max(_runDate, *) by planId, property
+    | project planId, property, bedrooms, label
+) on property, planId
 | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
 | summarize
     AvgRent_0BR_30DaysAgo = iff(isnan(avgif(toreal(price), bedrooms == 0)), double(null), round(avgif(toreal(price), bedrooms == 0))),

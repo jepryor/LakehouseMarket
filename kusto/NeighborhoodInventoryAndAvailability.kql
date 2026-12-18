@@ -5,13 +5,12 @@ NeighborhoodInventoryAndAvailability()
 {
 let DailySnapshots = rentDatav2
 | summarize LastSnapshot=max(_runDate) by SnapshotDay=startofday(_runDate);
+let FloorPlansLatest = floorPlansv2
+| summarize arg_max(_runDate, *) by planId, property
+| project planId, property, bedrooms, label;
 let DailyMetrics = rentDatav2
 | join kind=inner DailySnapshots on $left._runDate == $right.LastSnapshot
-| join kind=inner (
-    floorPlansv2
-    | project planId, bedrooms, label
-    | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
-) on planId
+| join kind=inner FloorPlansLatest on property, planId
 | summarize
     Inventory=count(),
     Available=countif(dateAvailable <= _runDate)

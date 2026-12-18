@@ -3,11 +3,11 @@
 )
 NeighborhoodMonthlyAverageRent()
 {
+let FloorPlansLatest = floorPlansv2
+| summarize arg_max(_runDate, *) by planId, property
+| project planId, property, bedrooms, label;
 let MonthlyByPropertyBedroom = rentDatav2
-| join kind=inner (
-    floorPlansv2
-    | project planId, bedrooms, label
-) on planId
+| join kind=inner FloorPlansLatest on property, planId
 | extend bedrooms = iff(label contains "Den", 1.5, toreal(bedrooms))
 | extend Month=startofmonth(_runDate)
 | summarize AverageRent=round(avg(toreal(price)), 0) by Month, property, bedrooms;

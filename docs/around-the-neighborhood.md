@@ -9,9 +9,9 @@ A current snapshot of Lakehouse and nearby apartment communities.
 
 ## Current summary
 
-| Property | Listed | Immediately available | Vacancy | 1 Bedroom rent / 30-day trend | 2 Bedroom rent / 30-day trend |
-|:---------|-------:|----------------------:|--------:|-----------------------------:|-----------------------------:|
-{% for property in site.data.neighborhoodCurrentSummary %}| {{ property.property }} | {{ property.TotalListings }} | {{ property.AvailableNow }} | {{ property.pctVacant }}% | ${{ property.AvgRent_1BR }} {% if property.Trend_1BR == "Up" %}🔼{% elsif property.Trend_1BR == "Down" %}🔽{% else %}➡️{% endif %} | ${{ property.AvgRent_2BR }} {% if property.Trend_2BR == "Up" %}🔼{% elsif property.Trend_2BR == "Down" %}🔽{% else %}➡️{% endif %} |
+| Property | Listed | Immediately available | 1 Bedroom rent / 30-day trend | 2 Bedroom rent / 30-day trend |
+|:---------|-------:|----------------------:|-----------------------------:|-----------------------------:|
+{% for property in site.data.neighborhoodCurrentSummary %}| {{ property.property }} | {{ property.TotalListings }} | {{ property.AvailableNow }} | ${{ property.AvgRent_1BR }} {% if property.Trend_1BR == "Up" %}🔼{% elsif property.Trend_1BR == "Down" %}🔽{% else %}➡️{% endif %} | ${{ property.AvgRent_2BR }} {% if property.Trend_2BR == "Up" %}🔼{% elsif property.Trend_2BR == "Down" %}🔽{% else %}➡️{% endif %} |
 {% endfor %}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
