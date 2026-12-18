@@ -35,26 +35,11 @@ A current snapshot of Lakehouse and nearby apartment communities.
   </section>
 </div>
 
-## Daily listed and available units
-
-<div class="monthly-chart-grid">
-  <section>
-    <h3>Daily inventory</h3>
-    <div class="monthly-trend-chart-container"><canvas id="neighborhoodInventoryDailyChart" aria-label="Neighborhood daily inventory by property"></canvas></div>
-  </section>
-  <section>
-    <h3>Daily immediate availability</h3>
-    <div class="monthly-trend-chart-container"><canvas id="neighborhoodAvailableDailyChart" aria-label="Neighborhood daily immediate availability by property"></canvas></div>
-  </section>
-</div>
-
 <script>
   const neighborhoodTrio = {{ site.data.neighborhoodMonthlyTrio | jsonify }};
-  const neighborhoodDaily = {{ site.data.neighborhoodInventoryAndAvailability | jsonify }};
 
   const properties = Array.from(new Set([
-    ...neighborhoodTrio.map(row => row.Property),
-    ...neighborhoodDaily.map(row => row.Property)
+    ...neighborhoodTrio.map(row => row.Property)
   ])).filter(Boolean).sort();
 
   const propertyPalette = {
@@ -155,13 +140,6 @@ A current snapshot of Lakehouse and nearby apartment communities.
   makeNeighborhoodChart('neighborhoodRentChart', neighborhoodTrio, monthlyLabels, 'AverageRent', 'Month', 'Average monthly rent', true, false);
   makeNeighborhoodChart('neighborhoodInventoryChart', neighborhoodTrio, monthlyLabels, 'AverageInventory', 'Month', 'Average monthly listed units', false, true);
   makeNeighborhoodChart('neighborhoodAvailableChart', neighborhoodTrio, monthlyLabels, 'AverageAvailable', 'Month', 'Average monthly immediate availability', false, true);
-
-  const dailyLabels = Array.from(new Set(
-    neighborhoodDaily.map(row => row.SnapshotDay.slice(0, 10))
-  )).sort();
-
-  makeNeighborhoodChart('neighborhoodInventoryDailyChart', neighborhoodDaily, dailyLabels, 'Inventory', 'SnapshotDay', 'Daily listed units', false, true);
-  makeNeighborhoodChart('neighborhoodAvailableDailyChart', neighborhoodDaily, dailyLabels, 'Available', 'SnapshotDay', 'Daily immediate availability', false, true);
 </script>
 
 <style>
