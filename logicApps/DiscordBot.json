@@ -1,0 +1,250 @@
+{
+    "definition": {
+        "metadata": {
+            "notes": {}
+        },
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "Recurrence": {
+                "type": "Recurrence",
+                "recurrence": {
+                    "interval": 1,
+                    "frequency": "Day",
+                    "timeZone": "Eastern Standard Time",
+                    "schedule": {
+                        "hours": [
+                            8
+                        ],
+                        "minutes": [
+                            49
+                        ]
+                    },
+                    "startTime": "2026-02-01T07:17:00Z"
+                }
+            }
+        },
+        "actions": {
+            "Initialize_variables": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "clusterURL",
+                            "type": "string",
+                            "value": "https://kvc-h7g862beqn8pf41zss.southcentralus.kusto.windows.net/"
+                        }
+                    ]
+                },
+                "runAfter": {}
+            },
+            "DailyInventoryChanges": {
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['kusto']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "body": {
+                        "cluster": "@variables('clusterURL')",
+                        "db": "data",
+                        "csl": "DailyInventoryChanges()"
+                    },
+                    "path": "/ListKustoResults/false"
+                },
+                "runAfter": {
+                    "GetSecretURL": [
+                        "Succeeded"
+                    ]
+                }
+            },
+            "Condition": {
+                "type": "If",
+                "expression": {
+                    "and": [
+                        {
+                            "equals": [
+                                "@length(body('DailyInventoryChanges')?['value'])",
+                                0
+                            ]
+                        }
+                    ]
+                },
+                "actions": {
+                    "POST_No_Change_Msg": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "@body('GetSecretURL')?['value']",
+                            "method": "POST",
+                            "headers": {
+                                "Content-Type": "application/json"
+                            },
+                            "body": {
+                                "embeds": [
+                                    {
+                                        "title": "Lakehouse Vacancy Summary",
+                                        "description": "No changes today. \nVisit [Lakehouse Market Summary](https://jepryor.github.io/LakehouseMarket/) anytime for current summary and trends.",
+                                        "color": 5814783,
+                                        "footer": {
+                                            "text": "Rent Bot 🤖 last updated @{first(body('CurrentSummaryDataAsOf')?['value'])?['dataAsOf']}"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "runAfter": {
+                            "CurrentSummaryDataAsOf": [
+                                "Succeeded"
+                            ]
+                        }
+                    },
+                    "CurrentSummaryDataAsOf": {
+                        "type": "ApiConnection",
+                        "inputs": {
+                            "host": {
+                                "connection": {
+                                    "name": "@parameters('$connections')['kusto']['connectionId']"
+                                }
+                            },
+                            "method": "post",
+                            "body": {
+                                "cluster": "@variables('clusterURL')",
+                                "db": "data",
+                                "csl": "CurrentSummary\n| project dataAsOf"
+                            },
+                            "path": "/ListKustoResults/false"
+                        }
+                    }
+                },
+                "else": {
+                    "actions": {
+                        "Select": {
+                            "type": "Select",
+                            "inputs": {
+                                "from": "@body('DailyInventoryChanges')?['value']",
+                                "select": {
+                                    "name": "@item()?['ChangeType']",
+                                    "value": "@concat('Apartment ', item()?['Apartment'], '\n', item()?['Detail'])",
+                                    "inline": false
+                                }
+                            }
+                        },
+                        "CurrentSummary": {
+                            "type": "ApiConnection",
+                            "inputs": {
+                                "host": {
+                                    "connection": {
+                                        "name": "@parameters('$connections')['kusto']['connectionId']"
+                                    }
+                                },
+                                "method": "post",
+                                "body": {
+                                    "cluster": "@variables('clusterURL')",
+                                    "db": "data",
+                                    "csl": "CurrentSummary()"
+                                },
+                                "path": "/ListKustoResults/false"
+                            },
+                            "runAfter": {
+                                "Select": [
+                                    "Succeeded"
+                                ]
+                            }
+                        },
+                        "POST_Changes": {
+                            "type": "Http",
+                            "inputs": {
+                                "uri": "@body('GetSecretURL')?['value']",
+                                "method": "POST",
+                                "headers": {
+                                    "Content-Type": "application/json"
+                                },
+                                "body": {
+                                    "embeds": [
+                                        {
+                                            "title": "Lakehouse Inventory Change",
+                                            "description": "Visit [Lakehouse Market Summary](https://jepryor.github.io/LakehouseMarket/) anytime for current summary and trends.\nHere's what changed...",
+                                            "color": 5814783,
+                                            "fields": "@body('Select')",
+                                            "footer": {
+                                                "text": "Rent Bot 🤖 last updated @{first(body('CurrentSummary')?['value'])?['dataAsOf']}"
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "runAfter": {
+                                "CurrentSummary": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "runtimeConfiguration": {
+                                "contentTransfer": {
+                                    "transferMode": "Chunked"
+                                }
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "DailyInventoryChanges": [
+                        "Succeeded"
+                    ]
+                }
+            },
+            "GetSecretURL": {
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['keyvault']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/secrets/@{encodeURIComponent('testDiscordWebhook')}/value"
+                },
+                "runAfter": {
+                    "Initialize_variables": [
+                        "Succeeded"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "secureData": {
+                        "properties": [
+                            "inputs",
+                            "outputs"
+                        ]
+                    }
+                }
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "kusto": {
+                    "id": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/providers/Microsoft.Web/locations/northcentralus/managedApis/kusto",
+                    "connectionId": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/resourceGroups/LakehouseStats/providers/Microsoft.Web/connections/kusto-1",
+                    "connectionName": "kusto-1",
+                    "connectionProperties": {}
+                },
+                "keyvault": {
+                    "id": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/providers/Microsoft.Web/locations/northcentralus/managedApis/keyvault",
+                    "connectionId": "/subscriptions/b702e667-8ff2-496b-bed5-de6ea0689baf/resourceGroups/LakehouseStats/providers/Microsoft.Web/connections/keyvault",
+                    "connectionName": "keyvault",
+                    "connectionProperties": {}
+                }
+            }
+        }
+    }
+}

@@ -41,9 +41,88 @@
                 }
             },
 
+            "GET_main_ref": {
+                "type": "Http",
+                "runAfter": {"Get_PAT": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/git/ref/heads/main",
+                    "method": "GET",
+                    "headers": {
+                        "Accept": "application/vnd.github+json",
+                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                        "X-GitHub-Api-Version": "2026-03-10"
+                    }
+                }
+            },
+            "GET_botBranch_ref": {
+                "type": "Http",
+                "runAfter": {"GET_main_ref": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/git/ref/heads/botBranch",
+                    "method": "GET",
+                    "headers": {
+                        "Accept": "application/vnd.github+json",
+                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                        "X-GitHub-Api-Version": "2026-03-10"
+                    }
+                }
+            },
+            "Condition_botBranch_exists": {
+                "type": "If",
+                "runAfter": {"GET_botBranch_ref": ["Succeeded", "Failed"]},
+                "expression": {
+                    "and": [
+                        {
+                            "equals": [
+                                "@outputs('GET_botBranch_ref')?['statusCode']",
+                                200
+                            ]
+                        }
+                    ]
+                },
+                "actions": {
+                    "PATCH_botBranch_to_main": {
+                        "type": "Http",
+                        "inputs": {
+                            "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/git/refs/heads/botBranch",
+                            "method": "PATCH",
+                            "headers": {
+                                "Accept": "application/vnd.github+json",
+                                "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                                "X-GitHub-Api-Version": "2026-03-10"
+                            },
+                            "body": {
+                                "sha": "@body('GET_main_ref')?['object']?['sha']",
+                                "force": true
+                            }
+                        }
+                    }
+                },
+                "else": {
+                    "actions": {
+                        "POST_create_botBranch": {
+                            "type": "Http",
+                            "inputs": {
+                                "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/git/refs",
+                                "method": "POST",
+                                "headers": {
+                                    "Accept": "application/vnd.github+json",
+                                    "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                                    "X-GitHub-Api-Version": "2026-03-10"
+                                },
+                                "body": {
+                                    "ref": "refs/heads/botBranch",
+                                    "sha": "@body('GET_main_ref')?['object']?['sha']"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+
             "Kusto_CurrentSummary": {
                 "type": "ApiConnection",
-                "runAfter": {"Get_PAT": ["Succeeded"]},
+                "runAfter": {"Condition_botBranch_exists": ["Succeeded"]},
                 "inputs": {
                     "host": {"connection": {"name": "@parameters('$connections')['kusto']['connectionId']"}},
                     "method": "post",
@@ -102,7 +181,7 @@
                 "type": "Http",
                 "runAfter": {"Kusto_CurrentSummary": ["Succeeded"]},
                 "inputs": {
-                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/currentSummary.json",
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/currentSummary.json?ref=botBranch",
                     "method": "GET",
                     "headers": {
                         "Accept": "application/vnd.github.object",
@@ -117,7 +196,8 @@
                 "inputs": {
                     "message": "Update Lakehouse current summary data",
                     "content": "@base64(body('Kusto_CurrentSummary')?['value'])",
-                    "sha": "@body('GET_currentSummary.json')?['sha']"
+                    "sha": "@body('GET_currentSummary.json')?['sha']",
+                    "branch": "botBranch"
                 }
             },
             "PUT_currentSummary.json": {
@@ -139,7 +219,7 @@
                 "type": "Http",
                 "runAfter": {"Kusto_InventoryAndAvailability": ["Succeeded"]},
                 "inputs": {
-                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseInventoryAndAvailability.json",
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseInventoryAndAvailability.json?ref=botBranch",
                     "method": "GET",
                     "headers": {
                         "Accept": "application/vnd.github.object",
@@ -154,7 +234,8 @@
                 "inputs": {
                     "message": "Update Lakehouse inventory and availability trends",
                     "content": "@base64(body('Kusto_InventoryAndAvailability')?['value'])",
-                    "sha": "@body('GET_lakehouseInventoryAndAvailability.json')?['sha']"
+                    "sha": "@body('GET_lakehouseInventoryAndAvailability.json')?['sha']",
+                    "branch": "botBranch"
                 }
             },
             "PUT_lakehouseInventoryAndAvailability.json": {
@@ -176,7 +257,7 @@
                 "type": "Http",
                 "runAfter": {"Kusto_MonthlyAverageRent": ["Succeeded"]},
                 "inputs": {
-                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseMonthlyAverageRent.json",
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseMonthlyAverageRent.json?ref=botBranch",
                     "method": "GET",
                     "headers": {
                         "Accept": "application/vnd.github.object",
@@ -191,7 +272,8 @@
                 "inputs": {
                     "message": "Update Lakehouse monthly average rent",
                     "content": "@base64(body('Kusto_MonthlyAverageRent')?['value'])",
-                    "sha": "@body('GET_lakehouseMonthlyAverageRent.json')?['sha']"
+                    "sha": "@body('GET_lakehouseMonthlyAverageRent.json')?['sha']",
+                    "branch": "botBranch"
                 }
             },
             "PUT_lakehouseMonthlyAverageRent.json": {
@@ -213,7 +295,7 @@
                 "type": "Http",
                 "runAfter": {"Kusto_MonthlyTrio": ["Succeeded"]},
                 "inputs": {
-                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseMonthlyTrio.json",
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/contents/docs/_data/lakehouseMonthlyTrio.json?ref=botBranch",
                     "method": "GET",
                     "headers": {
                         "Accept": "application/vnd.github.object",
@@ -228,7 +310,8 @@
                 "inputs": {
                     "message": "Update Lakehouse monthly market trends",
                     "content": "@base64(body('Kusto_MonthlyTrio')?['value'])",
-                    "sha": "@body('GET_lakehouseMonthlyTrio.json')?['sha']"
+                    "sha": "@body('GET_lakehouseMonthlyTrio.json')?['sha']",
+                    "branch": "botBranch"
                 }
             },
             "PUT_lakehouseMonthlyTrio.json": {
@@ -243,6 +326,24 @@
                         "X-GitHub-Api-Version": "2026-03-10"
                     },
                     "body": "@outputs('Compose_lakehouseMonthlyTrio.json')"
+                }
+            },
+            "MERGE_botBranch_into_main": {
+                "type": "Http",
+                "runAfter": {"PUT_lakehouseMonthlyTrio.json": ["Succeeded"]},
+                "inputs": {
+                    "uri": "https://api.github.com/repos/jepryor/LakehouseMarket/merges",
+                    "method": "POST",
+                    "headers": {
+                        "Accept": "application/vnd.github+json",
+                        "Authorization": "Bearer @{body('Get_PAT')?['value']}",
+                        "X-GitHub-Api-Version": "2026-03-10"
+                    },
+                    "body": {
+                        "base": "main",
+                        "head": "botBranch",
+                        "commit_message": "Update Lakehouse market data"
+                    }
                 }
             }
         },
