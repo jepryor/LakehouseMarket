@@ -7,8 +7,14 @@ collections:
     permalink: /recipes/:name/
 
 navigation:
-  - title: Summary
+  - title: Home
     url: /
+  - title: Rent Summaries
+    children:
+      - title: Lakehouse Market
+        url: /
+      - title: Around the Neighborhood
+        url: /around-the-neighborhood/
   - title: Recipes
     url: /recipes/
 
