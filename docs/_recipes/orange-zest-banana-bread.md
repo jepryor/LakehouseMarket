@@ -28,6 +28,6 @@ made: true
 <div class="step"><strong>3. Cream Butter and Sugar</strong><br>Combine the softened butter and brown sugar until smooth.</div>
 <div class="step"><strong>4. Add Wet Ingredients</strong><br>Stir in the beaten eggs, mashed bananas, orange juice, and vanilla extract until well incorporated.</div>
 <div class="step"><strong>5. Add Flour Mixture</strong><br>Slowly add the flour mixture and stir until just combined. Stop when no dry flour remains; do not overmix.</div>
-<div class="step"><strong>6. Bake</strong><br>Pour the batter into the prepared 8 × 8-inch pan. Bake at 350°F in a small oven; bread gets lonely in a large oven.</div>
-<div class="step"><strong>7. Check Doneness</strong><br>Bake until a toothpick inserted into the center comes out clean.</div>
+<div class="step"><strong>6. Bake</strong><br>Pour the batter into the prepared 8 × 8-inch pan. Bake at 350°F for 45–50 minutes in a small oven; bread gets lonely in a large oven.</div>
+<div class="step"><strong>7. Check Doneness</strong><br>This bread will be dark when done. For a crustier top, keep baking up to an hour. Check the center with a toothpick; it should come out clean.</div>
 </div>
