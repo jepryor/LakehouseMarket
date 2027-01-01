@@ -62,7 +62,7 @@ let CurrentSummary = currentListing
     2brCount = countif(bedrooms == 2),
     3brCount = countif(bedrooms == 3),
     TotalListings = count(),
-    AvailableNow = countif(whenAvailable == 0),
+    AvailableNow = countif(whenAvailable < 0),
     pctListed = round((count() / 160.0)*100,1),
     pctVacant = round((countif(whenAvailable == 0) / 160.0)*100,1),
     dataAsOf = datetime_utc_to_local(max(_rundate), 'US/Eastern')
