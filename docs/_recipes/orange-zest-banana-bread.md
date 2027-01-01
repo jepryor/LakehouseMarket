@@ -3,7 +3,7 @@ layout: site-recipe
 title: Orange Zest Banana Bread
 subtitle: Moist banana bread with bright orange flavor
 emoji: 🍌
-made: false
+made: true
 ---
 
 <div class="card">
